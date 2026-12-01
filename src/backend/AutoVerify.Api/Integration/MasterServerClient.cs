@@ -6,7 +6,9 @@ using Microsoft.Extensions.Options;
 
 namespace AutoVerify.Api.Integration;
 
-public sealed record MasterVerifyItem(string ExternalItemId, string StationId, string ProductId, byte[] ImageBuffer);
+/// <param name="Machine">With <paramref name="Defect"/>, and an empty ProductId: judge with the station's manual model.</param>
+public sealed record MasterVerifyItem(
+    string ExternalItemId, string StationId, string ProductId, byte[] ImageBuffer, string? Machine = null, string? Defect = null);
 
 public sealed record MasterVerifyItemResult(
     string ExternalItemId, string Status, string? Verdict, double? AnomalyScore, string? DefectClass,
@@ -58,7 +60,7 @@ public sealed class MasterServerClient : IMasterServerClient
         var payload = new
         {
             sourceRef,
-            items = items.Select(i => new { i.ExternalItemId, i.StationId, i.ProductId, i.ImageBuffer })
+            items = items.Select(i => new { i.ExternalItemId, i.StationId, i.ProductId, i.Machine, i.Defect, i.ImageBuffer })
         };
         using var response = await SendAsync(HttpMethod.Post, "/api/verify/jobs", payload, cancellationToken);
         await EnsureSuccessAsync(response, cancellationToken);

@@ -3707,3 +3707,35 @@ td, .metric-card strong, .stat-value, .cap-value, .metric-pill-val, .pagination,
 /* Rows laid out with fixed inline grid tracks: one column once the screen is too narrow for them */
 @media (max-width: 768px) { .stack-md { grid-template-columns: minmax(0, 1fr) !important; } }
 @media (max-width: 640px) { .stack-sm { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* AI Verification: the station mapping form and its table */
+.modal-form.mapping-form { gap: 14px; }
+.modal-form.mapping-form .actions { margin-top: 0; }
+/* The empty announcement area stays in the page but takes no gap of its own. */
+.mapping-status:empty { position: absolute; }
+.mapping-group { border: 0; display: grid; gap: 10px; margin: 0; min-width: 0; padding: 0; }
+.mapping-group legend { color: #17233a; font-size: var(--text-data); font-weight: 700; padding: 0 0 8px; }
+.mapping-grid { align-items: start; display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mapping-form input::placeholder { color: var(--slate-500); font-weight: 500; }
+.mapping-form input:disabled { background: var(--slate-100); color: var(--slate-600); cursor: not-allowed; }
+.target-options { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.panel label.target-option { align-items: flex-start; background: var(--white); border: 1px solid #d5dfed; border-radius: 9px; cursor: pointer; display: flex; font-weight: 400; gap: 10px; letter-spacing: 0; padding: 12px 14px; text-transform: none; }
+.panel label.target-option:hover { border-color: var(--blue-300); }
+.panel label.target-option.selected { background: var(--blue-50); border-color: var(--blue-600); }
+.panel label.target-option:focus-within { outline: 3px solid rgba(37,99,235,.16); }
+.panel label.target-option.disabled { background: var(--slate-100); border-color: #d5dfed; cursor: not-allowed; }
+.target-option input { accent-color: var(--blue-600); flex-shrink: 0; height: 16px; margin: 2px 0 0; padding: 0; width: 16px; }
+.target-option input:focus { outline: none; }
+.target-option strong { color: #17233a; display: block; font-size: var(--text-data); }
+.target-option small { color: var(--ink-muted); display: block; font-size: var(--text-meta); margin-top: 2px; }
+.inline-note { border: 1px solid; border-radius: 9px; font-size: var(--text-data); margin: 0; overflow-wrap: anywhere; padding: 10px 12px; }
+.inline-note.info { background: var(--blue-50); border-color: var(--blue-200); color: var(--blue-800); }
+.inline-note.warning { background: var(--amber-50); border-color: var(--amber-200); color: var(--amber-800); }
+.inline-note.error { background: var(--red-50); border-color: var(--red-200); color: var(--red-700); }
+.health-pill.info { background: var(--status-info-bg); color: var(--status-info-text); box-shadow: inset 0 0 0 1px var(--status-info-border); }
+.cell-stack { display: grid; gap: 3px; justify-items: start; }
+.cell-stack small { color: var(--slate-500); font-size: var(--text-meta); }
+.cell-muted { color: var(--slate-500); font-style: italic; }
+.actions.row-actions { flex-wrap: nowrap; gap: 8px; }
+@media (max-width: 1024px) { .mapping-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .mapping-grid, .target-options { grid-template-columns: minmax(0, 1fr); } }

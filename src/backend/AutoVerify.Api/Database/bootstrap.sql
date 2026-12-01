@@ -709,13 +709,16 @@ CREATE TABLE IF NOT EXISTS `MasterStationMappings` (
     `MachineCode` varchar(128) NOT NULL,
     `LineCode` varchar(128) NOT NULL,
     `ModelCode` varchar(128) NOT NULL,
+    `DefectName` varchar(128) NOT NULL DEFAULT '',
     `StationId` varchar(128) NOT NULL,
     `ProductId` varchar(128) NOT NULL,
+    `ManualMachine` varchar(64) NOT NULL DEFAULT '',
+    `ManualDefect` varchar(64) NOT NULL DEFAULT '',
     `Enabled` tinyint(1) NOT NULL DEFAULT 1,
     `AutoSubmit` tinyint(1) NOT NULL DEFAULT 0,
     `UpdatedAtUtc` datetime(6) NOT NULL,
     CONSTRAINT `PK_MasterStationMappings` PRIMARY KEY (`Id`),
-    UNIQUE KEY `IX_MasterStationMappings_Scope` (`MachineCode`, `LineCode`, `ModelCode`)
+    UNIQUE KEY `IX_MasterStationMappings_DefectScope` (`MachineCode`, `LineCode`, `ModelCode`, `DefectName`)
 ) CHARACTER SET=utf8mb4;
 
 

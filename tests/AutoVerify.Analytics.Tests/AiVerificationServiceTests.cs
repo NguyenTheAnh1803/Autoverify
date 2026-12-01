@@ -1,7 +1,10 @@
+using System.Text.Json;
+using AutoVerify.Api.Controllers;
 using AutoVerify.Api.Integration;
 using AutoVerify.Api.Persistence;
 using AutoVerify.Api.Persistence.Entities;
 using AutoVerify.Api.Services;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -467,6 +470,173 @@ public class AiVerificationServiceTests
         Assert.Equal(1, forced.Submitted);
         Assert.Equal(2, master.Jobs.Count);
         Assert.Single(db.AiVerdicts);
+    }
+
+    private static DefectRecordEntity Named(string key, string defectName)
+    {
+        var defect = Defect(key);
+        defect.DefectName = defectName;
+        return defect;
+    }
+
+    private static MasterStationMappingEntity Row(string defectName = "", string product = "", string machine = "", string defect = "",
+        bool enabled = true, bool autoSubmit = false) => new()
+    {
+        Id = Guid.NewGuid(), MachineCode = "M1", LineCode = "LINE-1", ModelCode = "D992", StationId = "L01", DefectName = defectName,
+        ProductId = product, ManualMachine = machine, ManualDefect = defect, Enabled = enabled, AutoSubmit = autoSubmit
+    };
+
+    private static MasterStationMappingEntity ManualRow(string defectName, bool enabled = true, bool autoSubmit = false) =>
+        Row(defectName, machine: "MC-01", defect: "DIC_Crack", enabled: enabled, autoSubmit: autoSubmit);
+
+    [Fact]
+    public async Task ManualMapping_SendsItsDefectToTheManualModelAndRecordsTheTarget()
+    {
+        var (db, service, master, _) = Create();
+        db.MasterStationMappings.Add(ManualRow("DIC Crack"));
+        AddProduct(db, "M1K", "NG", Named("M1K", " dic crack "));
+
+        var submit = await service.SubmitProductsAsync(["M1K"], false, default);
+
+        Assert.Equal(1, submit.Submitted);
+        var item = Assert.Single(master.Jobs[0]);
+        Assert.Equal(("L01", "", "MC-01", "DIC_Crack"), (item.StationId, item.ProductId, item.Machine, item.Defect));
+        var row = Assert.Single(db.AiVerdicts);
+        Assert.Equal("MC-01/DIC_Crack", row.ProductId);
+    }
+
+    [Fact]
+    public async Task ManualMapping_NeverJudgesAnotherDefect()
+    {
+        var (db, service, master, _) = Create();
+        db.MasterStationMappings.Add(ManualRow("DIC Crack"));
+        AddProduct(db, "M2K", "NG", Named("M2K", "Scratch"));
+
+        var submit = await service.SubmitProductsAsync(["M2K"], false, default);
+
+        Assert.Equal(1, submit.NoMapping);
+        Assert.Empty(master.Jobs);
+        Assert.Empty(db.AiVerdicts);
+    }
+
+    [Fact]
+    public async Task DefectRowWins_AndEveryOtherDefectGoesToTheGeneralRow()
+    {
+        var (db, service, master, _) = Create();
+        db.MasterStationMappings.AddRange(Row(product: "P-A"), ManualRow("DIC Crack"));
+        AddProduct(db, "M3K", "NG", Named("M3K", "DIC Crack"), Named("M3K", "Scratch"), Named("M3K", ""));
+
+        await service.SubmitProductsAsync(["M3K"], false, default);
+
+        var items = master.Jobs.SelectMany(j => j).ToList();
+        Assert.Equal(3, items.Count);
+        Assert.Single(items, i => i.Machine == "MC-01" && i.ProductId == "");
+        Assert.Equal(2, items.Count(i => i.Machine == null && i.ProductId == "P-A"));
+    }
+
+    [Fact]
+    public async Task SwitchedOffDefectRow_StopsThatDefect_RatherThanUsingTheGeneralModel()
+    {
+        var (db, service, master, _) = Create();
+        db.MasterStationMappings.AddRange(Row(product: "P-A"), ManualRow("DIC Crack", enabled: false));
+        AddProduct(db, "M4K", "NG", Named("M4K", "DIC Crack"));
+
+        var submit = await service.SubmitProductsAsync(["M4K"], false, default);
+
+        Assert.Equal(1, submit.NoMapping);
+        Assert.Empty(master.Jobs);
+    }
+
+    [Fact]
+    public async Task DefectsWithoutAModelDoNotCrowdOutOneThatHasIt()
+    {
+        var (db, service, master, _) = Create(new AiVerificationOptions { MaxDefectsPerProduct = 1 });
+        db.MasterStationMappings.Add(ManualRow("DIC Crack"));
+        var first = Named("M5K", "Scratch");
+        first.Id = Guid.Parse("00000000-0000-0000-0000-000000000001");
+        var second = Named("M5K", "DIC Crack");
+        second.Id = Guid.Parse("00000000-0000-0000-0000-000000000002");
+        AddProduct(db, "M5K", "NG", first, second);
+
+        var submit = await service.SubmitProductsAsync(["M5K"], false, default);
+
+        Assert.Equal(1, submit.Submitted);
+        Assert.Equal(second.Id.ToString("N"), Assert.Single(master.Jobs[0]).ExternalItemId);
+    }
+
+    [Fact]
+    public async Task AutoSubmit_SendsOnlyDefectsWhoseOwnRowHasTheFlag_AndDoesNotPickTheProductAgain()
+    {
+        var (db, service, master, _) = Create(AutoOptions());
+        db.MasterStationMappings.AddRange(ManualRow("DIC Crack", autoSubmit: true), Row("Scratch", product: "P-A"));
+        AddProduct(db, "M6K", "NG", Named("M6K", "DIC Crack"), Named("M6K", "Scratch"), Named("M6K", "Unmapped"));
+
+        var first = await service.AutoSubmitAsync(default);
+        var second = await service.AutoSubmitAsync(default);
+
+        Assert.Equal(1, first.Submitted);
+        Assert.Equal("MC-01", Assert.Single(master.Jobs.SelectMany(j => j)).Machine);
+        Assert.Equal(0, second.Picked);
+    }
+
+    [Fact]
+    public async Task AutoSubmit_SkipsAProductWhoseDefectsHaveNoModel()
+    {
+        var (db, service, master, _) = Create(AutoOptions(maxProducts: 1));
+        db.MasterStationMappings.Add(ManualRow("DIC Crack", autoSubmit: true));
+        var newer = Named("M7B", "Scratch");
+        var older = Named("M7A", "DIC Crack");
+        older.CreatedAtUtc = DateTimeOffset.UtcNow.AddMinutes(-5);
+        AddProduct(db, "M7B", "NG", newer);
+        AddProduct(db, "M7A", "NG", older);
+
+        var result = await service.AutoSubmitAsync(default);
+
+        Assert.Equal(1, result.Picked);
+        Assert.Equal("M7A", Assert.Single(db.AiVerdicts).KeyId);
+    }
+
+    private static AiVerificationController Mappings(AutoVerifyDbContext db) => new(null!, db, null!, null!, null!);
+
+    private static UpsertStationMappingRequest Upsert(string? product = null, string? defectName = null, string? machine = null, string? defect = null) =>
+        new("M1", "LINE-1", "D992", "L01", product, true, false, defectName, machine, defect);
+
+    [Theory]
+    [InlineData(null, "DIC Crack", "MC-01", null, "INVALID_MANUAL_MODEL")]
+    [InlineData(null, "DIC Crack", null, "DIC_Crack", "INVALID_MANUAL_MODEL")]
+    [InlineData(null, "DIC Crack", "MC 01", "DIC_Crack", "INVALID_MANUAL_MODEL")]
+    [InlineData(null, "DIC Crack", "MC-01", "con", "INVALID_MANUAL_MODEL")]
+    [InlineData(null, "DIC Crack", "MC-01", "crack.", "INVALID_MANUAL_MODEL")]
+    [InlineData(null, null, "MC-01", "DIC_Crack", "DEFECT_NAME_REQUIRED")]
+    [InlineData("P-A", "DIC Crack", "MC-01", "DIC_Crack", "PRODUCT_OR_MANUAL_MODEL")]
+    [InlineData(null, "DIC Crack", null, null, "ALL_FIELDS_REQUIRED")]
+    public async Task Mapping_RefusesATargetTheMasterWouldRefuse(string? product, string? defectName, string? machine, string? defect, string error)
+    {
+        var (db, _, _, _) = Create();
+
+        var answer = await Mappings(db).UpsertMapping(Upsert(product, defectName, machine, defect), default);
+
+        var bad = Assert.IsType<BadRequestObjectResult>(answer);
+        Assert.Contains(error, JsonSerializer.Serialize(bad.Value));
+        Assert.Empty(db.MasterStationMappings);
+    }
+
+    [Fact]
+    public async Task Mapping_KeepsOneRowPerDefectName_AndAProductRequestWithoutOneLeavesDefectRowsAlone()
+    {
+        var (db, _, _, _) = Create();
+        var controller = Mappings(db);
+
+        await controller.UpsertMapping(Upsert(defectName: "DIC Crack", machine: "MC-01", defect: "DIC_Crack"), default);
+        await controller.UpsertMapping(Upsert(product: "P-A"), default);
+        await controller.UpsertMapping(Upsert(product: "P-B"), default);
+        await controller.UpsertMapping(Upsert(defectName: " DIC Crack ", machine: "MC-02", defect: "DIC_Crack"), default);
+
+        Assert.Equal(2, db.MasterStationMappings.Count());
+        var general = db.MasterStationMappings.Single(m => m.DefectName == "");
+        Assert.Equal(("P-B", ""), (general.ProductId, general.ManualMachine));
+        var manual = db.MasterStationMappings.Single(m => m.DefectName == "DIC Crack");
+        Assert.Equal(("", "MC-02"), (manual.ProductId, manual.ManualMachine));
     }
 
     [Fact]

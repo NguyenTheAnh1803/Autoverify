@@ -1629,6 +1629,11 @@ export type AiMapping = {
   modelCode: string
   stationId: string
   productId: string
+  /** The defect the row is for; empty for the row of all other defects. */
+  defectName: string
+  /** Both set, with an empty productId, when a manual model judges the defect instead of a product's models. */
+  manualMachine: string
+  manualDefect: string
   enabled: boolean
   autoSubmit: boolean
   updatedAtUtc: string

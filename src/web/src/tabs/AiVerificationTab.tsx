@@ -1,56 +1,22 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { aiVerificationApi } from '../api'
+import { MappingForm } from '../components/MappingForm'
 import { useConfirm } from '../confirm'
 import { formatDateTime, parseServerTime } from '../format'
+import { deleteQuestion } from '../lib/mappingForm'
 import { usePolling } from '../lib/usePolling'
-import { Button, DataTable, Field, MetricCard, StatusPill, useLoadStatus } from '../ui'
+import { Button, DataTable, MetricCard, StatusPill, useLoadStatus } from '../ui'
 import type { AiMapping, AiMappingInput, AiVerificationStatus, MasterConnectionStatus, Notice } from '../types'
-
-const EMPTY_FORM: AiMappingInput = {
-  machineCode: '',
-  lineCode: '',
-  modelCode: 'UNASSIGNED',
-  stationId: '',
-  productId: '',
-  enabled: true,
-  autoSubmit: false,
-}
-
-const MASTER_ID = /^[A-Za-z0-9._-]+$/
-
-type FieldKey = 'machineCode' | 'lineCode' | 'modelCode' | 'stationId' | 'productId'
-type FieldErrors = Partial<Record<FieldKey, string>>
-
-/** One message per field, so each is shown under the box that needs fixing. Empty object = valid. */
-function validateIds(form: AiMappingInput): FieldErrors {
-  const errors: FieldErrors = {}
-  const required: [FieldKey, string][] = [
-    ['machineCode', 'Enter the machine code.'],
-    ['lineCode', 'Enter the line code.'],
-    ['modelCode', 'Enter the model code.'],
-    ['stationId', 'Enter the master station ID.'],
-    ['productId', 'Enter the master product ID.'],
-  ]
-  for (const [key, message] of required) if (!form[key].trim()) errors[key] = message
-  const station = form.stationId.trim()
-  const product = form.productId.trim()
-  if (station && (!MASTER_ID.test(station) || station.length > 64))
-    errors.stationId = 'Use 1-64 characters: letters, digits, "-", "_" or ".".'
-  if (product && (!MASTER_ID.test(product) || product.length > 128))
-    errors.productId = 'Use 1-128 characters: letters, digits, "-", "_" or ".".'
-  return errors
-}
 
 export function AiVerificationTab({ onNotice }: { onNotice: (notice: Notice) => void }) {
   const [status, setStatus] = useState<AiVerificationStatus | null>(null)
   const [mappings, setMappings] = useState<AiMapping[]>([])
   const [connection, setConnection] = useState<MasterConnectionStatus | null>(null)
   const [testing, setTesting] = useState(false)
-  const [form, setForm] = useState<AiMappingInput>(EMPTY_FORM)
-  const [editingId, setEditingId] = useState('')
-  const [formError, setFormError] = useState('')
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
-  const [saving, setSaving] = useState(false)
+  // The row being edited, as it was when Edit was pressed: a refresh of the list must not overwrite what is being typed.
+  const [editing, setEditing] = useState<AiMapping | null>(null)
+  // A new number empties the form after a save or a cancelled edit.
+  const [formVersion, setFormVersion] = useState(0)
 
   const list = useLoadStatus()
   const { begin, succeed, fail } = list
@@ -85,82 +51,34 @@ export function AiVerificationTab({ onNotice }: { onNotice: (notice: Notice) => 
     }
   }
 
-  async function saveMapping(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const problems = validateIds(form)
-    setFieldErrors(problems)
-    setFormError('')
-    if (Object.keys(problems).length > 0) {
-      // Move to the first box that needs fixing.
-      const first = (['machineCode', 'lineCode', 'modelCode', 'stationId', 'productId'] as FieldKey[]).find((key) => problems[key])
-      if (first) window.requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-field="${first}"]`)?.focus())
-      return
-    }
-    setSaving(true)
-    try {
-      await aiVerificationApi.saveMapping({
-        ...form,
-        machineCode: form.machineCode.trim(),
-        lineCode: form.lineCode.trim(),
-        modelCode: form.modelCode.trim(),
-        stationId: form.stationId.trim(),
-        productId: form.productId.trim(),
-      })
-      onNotice({ tone: 'success', message: 'Station mapping saved.' })
-      setForm(EMPTY_FORM)
-      setEditingId('')
-      await load()
-    } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'Failed to save mapping.')
-    } finally {
-      setSaving(false)
-    }
+  function resetForm() {
+    setEditing(null)
+    setFormVersion((version) => version + 1)
+  }
+
+  async function saveMapping(input: AiMappingInput) {
+    await aiVerificationApi.saveMapping(input)
+    onNotice({ tone: 'success', message: 'Station mapping saved.' })
+    resetForm()
+    await load()
   }
 
   const confirm = useConfirm()
 
   async function removeMapping(mapping: AiMapping) {
-    const ok = await confirm({
-      title: `Delete the mapping for ${mapping.machineCode} / ${mapping.lineCode} / ${mapping.modelCode}?`,
-      message: 'Images from this station will no longer be sent to the AI.',
-      confirmLabel: 'Delete mapping',
-      tone: 'danger',
-    })
+    const ok = await confirm({ ...deleteQuestion(mapping, mappings), confirmLabel: 'Delete mapping', tone: 'danger' })
     if (!ok) return
     try {
       await aiVerificationApi.deleteMapping(mapping.id)
-      if (editingId === mapping.id) {
-        setForm(EMPTY_FORM)
-        setEditingId('')
-      }
+      if (editing?.id === mapping.id) resetForm()
       await load()
     } catch (error) {
       onNotice({ tone: 'error', message: error instanceof Error ? error.message : 'Failed to delete mapping.' })
     }
   }
 
-  function editMapping(mapping: AiMapping) {
-    setEditingId(mapping.id)
-    setFormError('')
-    setFieldErrors({})
-    setForm({
-      machineCode: mapping.machineCode,
-      lineCode: mapping.lineCode,
-      modelCode: mapping.modelCode,
-      stationId: mapping.stationId,
-      productId: mapping.productId,
-      enabled: mapping.enabled,
-      autoSubmit: mapping.autoSubmit,
-    })
-  }
-
   const pausedUntil = parseServerTime(status?.dispatch.pausedUntilUtc)
   const paused = pausedUntil !== null && pausedUntil > Date.now()
-  const setField = <K extends keyof AiMappingInput>(key: K, value: AiMappingInput[K]) => {
-    setForm((prev) => ({ ...prev, [key]: value }))
-    // The message goes away as soon as the box is edited.
-    setFieldErrors((prev) => (key in prev ? { ...prev, [key]: undefined } : prev))
-  }
 
   return (
     <div className="tab-stack">
@@ -224,80 +142,41 @@ export function AiVerificationTab({ onNotice }: { onNotice: (notice: Notice) => 
         ) : null}
       </section>
 
-      <section className="panel">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">PUT /ai-verification/mappings</p>
-            <h2>{editingId ? 'Edit station mapping' : 'Add station mapping'}</h2>
-          </div>
-          {editingId ? (
-            <button type="button" className="ghost-button" onClick={() => { setForm(EMPTY_FORM); setEditingId(''); setFormError(''); setFieldErrors({}) }}>
-              Cancel edit
-            </button>
-          ) : null}
-        </div>
-        <p className="muted">
-          Maps a machine / line / model to the Master station and product that hold its AI models. A defect can only be sent when a matching, enabled mapping exists.
-        </p>
-        <form className="modal-form" onSubmit={(event) => void saveMapping(event)}>
-          <div className="query-form-grid">
-            <Field label="Machine code" required error={fieldErrors.machineCode}>
-              <input data-field="machineCode" value={form.machineCode} onChange={(e) => setField('machineCode', e.target.value)} disabled={!!editingId} />
-            </Field>
-            <Field label="Line code" required error={fieldErrors.lineCode}>
-              <input data-field="lineCode" value={form.lineCode} onChange={(e) => setField('lineCode', e.target.value)} disabled={!!editingId} />
-            </Field>
-            <Field label="Model code" required error={fieldErrors.modelCode}>
-              <input data-field="modelCode" value={form.modelCode} onChange={(e) => setField('modelCode', e.target.value)} disabled={!!editingId} />
-            </Field>
-            <Field label="Master station ID" required hint="Station with an Edge Predict node, e.g. L01" error={fieldErrors.stationId}>
-              <input data-field="stationId" value={form.stationId} onChange={(e) => setField('stationId', e.target.value)} />
-            </Field>
-            <Field label="Master product ID" required hint="Product the models were trained for" error={fieldErrors.productId}>
-              <input data-field="productId" value={form.productId} onChange={(e) => setField('productId', e.target.value)} />
-            </Field>
-            <Field label="Enabled">
-              <select value={String(form.enabled)} onChange={(e) => setField('enabled', e.target.value === 'true')}>
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-              </select>
-            </Field>
-            <Field label="Auto-submit" hint="Send new products of this line automatically (also needs AiVerification:AutoSubmit)">
-              <select value={String(form.autoSubmit)} onChange={(e) => setField('autoSubmit', e.target.value === 'true')}>
-                <option value="false">Off</option>
-                <option value="true">On</option>
-              </select>
-            </Field>
-          </div>
-          {formError ? <p className="notice error" role="alert">{formError}</p> : null}
-          <div className="actions">
-            <Button type="submit" loading={saving}>{saving ? 'Saving…' : editingId ? 'Update mapping' : 'Save mapping'}</Button>
-          </div>
-        </form>
-      </section>
+      <MappingForm
+        key={editing?.id ?? `new-${formVersion}`}
+        mappings={mappings}
+        editing={editing}
+        onSave={saveMapping}
+        onCancel={resetForm}
+      />
 
       <DataTable
         eyebrow="GET /ai-verification/mappings"
         title="Station mappings"
-        columns={['Machine', 'Line', 'Model', 'Station', 'Product', 'Enabled', 'Auto-submit', 'Updated', '']}
+        columns={['Machine / line / model', 'Defect', 'Station', 'Judged by', 'Enabled', 'Auto-submit', 'Updated', '']}
         empty="No mappings yet. Add one above before any image can be sent to the AI."
         status={list.status}
         error={list.error}
         onRetry={() => void load()}
         rows={mappings.map((m) => ({
           id: m.id,
-          selected: m.id === editingId,
+          selected: m.id === editing?.id,
           cells: [
-            m.machineCode,
-            m.lineCode,
-            m.modelCode,
-            <code key="s">{m.stationId}</code>,
-            <code key="p">{m.productId}</code>,
+            <span key="s" className="cell-stack">
+              {m.machineCode}
+              <small>{m.lineCode} · {m.modelCode}</small>
+            </span>,
+            m.defectName ? <strong key="d">{m.defectName}</strong> : <span key="d" className="cell-muted">All other defects</span>,
+            <code key="st">{m.stationId}</code>,
+            <span key="j" className="cell-stack">
+              <span className={`health-pill ${m.manualMachine ? 'info' : 'unknown'}`}>{m.manualMachine ? 'Manual model' : 'Product'}</span>
+              <code>{m.manualMachine ? `${m.manualMachine} / ${m.manualDefect}` : m.productId}</code>
+            </span>,
             <span key="e" className={`health-pill ${m.enabled ? 'healthy' : 'unknown'}`}>{m.enabled ? 'Enabled' : 'Disabled'}</span>,
             <span key="a" className={`health-pill ${m.autoSubmit ? 'healthy' : 'unknown'}`}>{m.autoSubmit ? 'On' : 'Off'}</span>,
             formatDateTime(m.updatedAtUtc),
-            <div key="act" className="actions">
-              <button type="button" className="secondary compact-button" onClick={() => editMapping(m)}>Edit</button>
+            <div key="act" className="actions row-actions">
+              <button type="button" className="secondary compact-button" onClick={() => setEditing(m)}>Edit</button>
               <Button variant="danger" size="sm" onClick={() => void removeMapping(m)}>Delete</Button>
             </div>,
           ],

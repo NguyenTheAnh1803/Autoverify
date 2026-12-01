@@ -64,6 +64,22 @@ public sealed class MasterServerClientTests
     }
 
     [Fact]
+    public async Task SubmitJob_NamesTheManualModelOfAnItem()
+    {
+        using var rsa = RSA.Create(3072);
+        var handler = new CapturingHandler(rsa, (_, _) => Json(HttpStatusCode.Accepted, """{"jobId":"abc123","itemCount":1}"""));
+
+        await CreateClient(handler).SubmitJobAsync(
+            null, new[] { new MasterVerifyItem("d1", "L01", "", new byte[] { 1 }, "MC-01", "DIC_Crack") }, CancellationToken.None);
+
+        using var parsed = JsonDocument.Parse(Assert.Single(handler.Calls).Body);
+        var item = parsed.RootElement.GetProperty("items")[0];
+        Assert.Equal("", item.GetProperty("productId").GetString());
+        Assert.Equal("MC-01", item.GetProperty("machine").GetString());
+        Assert.Equal("DIC_Crack", item.GetProperty("defect").GetString());
+    }
+
+    [Fact]
     public async Task EachRequestUsesAFreshNonce()
     {
         using var rsa = RSA.Create(3072);

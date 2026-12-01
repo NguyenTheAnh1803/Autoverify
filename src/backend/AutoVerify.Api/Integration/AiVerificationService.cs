@@ -94,7 +94,12 @@ public sealed class AiVerificationService : IAiVerificationService
         _logger = logger;
     }
 
-    public async Task<AiSubmitResult> SubmitProductsAsync(IReadOnlyCollection<string> keyIds, bool resubmit, CancellationToken cancellationToken)
+    public Task<AiSubmitResult> SubmitProductsAsync(IReadOnlyCollection<string> keyIds, bool resubmit, CancellationToken cancellationToken) =>
+        SubmitAsync(keyIds, resubmit, automatic: false, cancellationToken);
+
+    /// <param name="automatic">Only defects whose mapping has AutoSubmit on are sent.</param>
+    private async Task<AiSubmitResult> SubmitAsync(
+        IReadOnlyCollection<string> keyIds, bool resubmit, bool automatic, CancellationToken cancellationToken)
     {
         if (!_master.IsConfigured)
             return new AiSubmitResult(0, 0, 0, 0, "MasterServer is not configured; no AI verdict can be requested.");
@@ -104,7 +109,7 @@ public sealed class AiVerificationService : IAiVerificationService
         var products = await _db.ProductRecords.AsNoTracking().Where(p => keys.Contains(p.KeyId)).ToListAsync(cancellationToken);
         var defects = await _db.DefectRecords.AsNoTracking().Where(d => keys.Contains(d.KeyId)).ToListAsync(cancellationToken);
         var existing = await _db.AiVerdicts.Where(v => keys.Contains(v.KeyId)).ToDictionaryAsync(v => v.DefectId, cancellationToken);
-        var mappings = await _db.MasterStationMappings.AsNoTracking().Where(m => m.Enabled).ToListAsync(cancellationToken);
+        var mappings = await _db.MasterStationMappings.AsNoTracking().ToListAsync(cancellationToken);
 
         int alreadyJudged = 0, noMapping = 0, noImage = 0, submitted = 0, deferred = 0;
         string? message = null;
@@ -148,21 +153,18 @@ public sealed class AiVerificationService : IAiVerificationService
         foreach (var product in products)
         {
             if (transient) break;
-            var selected = AiDefectSelector.Select(product.Judge, defects.Where(d => d.KeyId == product.KeyId), _options.MaxDefectsPerProduct);
-            foreach (var defect in selected)
+            var plan = Plan(product.Judge, defects.Where(d => d.KeyId == product.KeyId),
+                d => existing.TryGetValue(d.Id, out var row) && (!resubmit || row.Status == AiVerdictStatus.Submitted),
+                mappings, automatic);
+            alreadyJudged += plan.AlreadyJudged;
+            noMapping += plan.Unmapped;
+            foreach (var (defect, mapping) in plan.ToSend)
             {
                 if (transient) break;
                 existing.TryGetValue(defect.Id, out var prior);
-                if (prior != null && (!resubmit || prior.Status == AiVerdictStatus.Submitted))
-                {
-                    alreadyJudged++;
-                    continue;
-                }
-                var mapping = mappings.FirstOrDefault(m => MappingMatches(m, defect));
-                if (mapping == null) { noMapping++; continue; }
 
                 var image = await TryGetImageAsync(defect, cancellationToken);
-                var pendingItem = new PendingItem(prior, defect, mapping, image == null ? null : new MasterVerifyItem(defect.Id.ToString("N"), mapping.StationId, mapping.ProductId, image));
+                var pendingItem = new PendingItem(prior, defect, mapping, image == null ? null : ToMasterItem(defect, mapping, image));
                 if (image == null)
                 {
                     Stage(pendingItem, AiVerdictStatus.Unavailable, "The defect image could not be retrieved.", null);
@@ -197,13 +199,13 @@ public sealed class AiVerificationService : IAiVerificationService
     public async Task<AiAutoSubmitResult> AutoSubmitAsync(CancellationToken cancellationToken)
     {
         if (!_options.AutoSubmit || !_master.IsConfigured) return AiAutoSubmitResult.None;
-        var mappings = await _db.MasterStationMappings.AsNoTracking().Where(m => m.Enabled && m.AutoSubmit).ToListAsync(cancellationToken);
-        if (mappings.Count == 0) return AiAutoSubmitResult.None;
+        var mappings = await _db.MasterStationMappings.AsNoTracking().ToListAsync(cancellationToken);
+        if (!mappings.Any(m => m.Enabled && m.AutoSubmit)) return AiAutoSubmitResult.None;
 
         var keys = await PickProductKeysAsync(mappings, cancellationToken);
         if (keys.Count == 0) return AiAutoSubmitResult.None;
 
-        var result = await SubmitProductsAsync(keys, false, cancellationToken);
+        var result = await SubmitAsync(keys, false, automatic: true, cancellationToken);
         return new AiAutoSubmitResult(keys.Count, result.Submitted, result.NoImage, result.Deferred, result.Transient, result.Message);
     }
 
@@ -212,22 +214,20 @@ public sealed class AiVerificationService : IAiVerificationService
 
     /// <summary>
     /// Newest products first whose defects entered AutoVerify inside the lookback window, belong to an AutoSubmit mapping and
-    /// still have an image the AI has not judged. The defect choice mirrors <see cref="AiDefectSelector"/> so a picked product
-    /// always has something to send; a product whose chosen defects all have a row is skipped, never retried.
+    /// still have an image the AI has not judged. The defect choice is the one the submission makes (<see cref="Plan"/>) so a
+    /// picked product always has something to send; a product whose chosen defects all have a row is skipped, never retried.
     /// </summary>
     private async Task<List<string>> PickProductKeysAsync(IReadOnlyList<MasterStationMappingEntity> mappings, CancellationToken cancellationToken)
     {
         var cutoff = DateTimeOffset.UtcNow.AddHours(-Math.Max(1, _options.AutoSubmitLookbackHours));
         var recent = await _db.DefectRecords.AsNoTracking()
             .Where(d => d.CreatedAtUtc >= cutoff && d.ImageUri != null && d.ImageUri != "")
-            .Select(d => new { d.KeyId, d.MachineCode, d.LineCode, d.ModelCode, d.CreatedAtUtc })
+            .Select(d => new { d.KeyId, d.MachineCode, d.LineCode, d.ModelCode, d.DefectName, d.CreatedAtUtc })
             .ToListAsync(cancellationToken);
 
         var candidates = recent
-            .Where(d => mappings.Any(m =>
-                string.Equals(m.MachineCode, d.MachineCode, StringComparison.OrdinalIgnoreCase)
-                && string.Equals(m.LineCode, d.LineCode, StringComparison.OrdinalIgnoreCase)
-                && string.Equals(m.ModelCode, d.ModelCode, StringComparison.OrdinalIgnoreCase)))
+            .Where(d => StationMappings.For(mappings, d.MachineCode, d.LineCode, d.ModelCode, d.DefectName)
+                is { Enabled: true, AutoSubmit: true })
             .GroupBy(d => d.KeyId)
             .OrderByDescending(g => g.Max(d => d.CreatedAtUtc))
             .Take(CandidateScanLimit)
@@ -239,7 +239,11 @@ public sealed class AiVerificationService : IAiVerificationService
         foreach (var p in await _db.ProductRecords.AsNoTracking().Where(p => candidates.Contains(p.KeyId)).Select(p => new { p.KeyId, p.Judge }).ToListAsync(cancellationToken))
             judges.TryAdd(p.KeyId, p.Judge);
         var defectsByKey = (await _db.DefectRecords.AsNoTracking().Where(d => candidates.Contains(d.KeyId))
-                .Select(d => new DefectRecordEntity { Id = d.Id, KeyId = d.KeyId, Judge = d.Judge, ImageUri = d.ImageUri })
+                .Select(d => new DefectRecordEntity
+                {
+                    Id = d.Id, KeyId = d.KeyId, Judge = d.Judge, ImageUri = d.ImageUri,
+                    MachineCode = d.MachineCode, LineCode = d.LineCode, ModelCode = d.ModelCode, DefectName = d.DefectName
+                })
                 .ToListAsync(cancellationToken))
             .GroupBy(d => d.KeyId, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
@@ -251,12 +255,42 @@ public sealed class AiVerificationService : IAiVerificationService
         {
             if (!judges.TryGetValue(key, out var judge) || !defectsByKey.TryGetValue(key, out var defects)) continue;
             if (!_options.AutoSubmitIncludeOkProducts && !AiProductStatus.IsNg(judge)) continue;
-            if (AiDefectSelector.Select(judge, defects, _options.MaxDefectsPerProduct).All(d => judged.Contains(d.Id))) continue;
+            if (Plan(judge, defects, d => judged.Contains(d.Id), mappings, automatic: true).ToSend.Count == 0) continue;
             picked.Add(key);
             if (picked.Count >= max) break;
         }
         return picked;
     }
+
+    private sealed record SendPlan(
+        IReadOnlyList<(DefectRecordEntity Defect, MasterStationMappingEntity Mapping)> ToSend, int AlreadyJudged, int Unmapped);
+
+    /// <summary>
+    /// What a run does with one product's defects. At most MaxDefectsPerProduct count: those already judged and those a
+    /// mapping sends. A defect with nowhere to go takes no place, so it cannot crowd out one that has a model.
+    /// </summary>
+    private SendPlan Plan(
+        string judge, IEnumerable<DefectRecordEntity> defects, Func<DefectRecordEntity, bool> isJudged,
+        IReadOnlyList<MasterStationMappingEntity> mappings, bool automatic)
+    {
+        var toSend = new List<(DefectRecordEntity, MasterStationMappingEntity)>();
+        int judged = 0, unmapped = 0;
+        var max = Math.Max(1, _options.MaxDefectsPerProduct);
+        foreach (var defect in AiDefectSelector.Select(judge, defects, int.MaxValue))
+        {
+            if (judged + toSend.Count >= max) break;
+            if (isJudged(defect)) { judged++; continue; }
+            var mapping = StationMappings.For(mappings, defect.MachineCode, defect.LineCode, defect.ModelCode, defect.DefectName);
+            if (mapping is not { Enabled: true }) unmapped++;
+            else if (!automatic || mapping.AutoSubmit) toSend.Add((defect, mapping));
+        }
+        return new SendPlan(toSend, judged, unmapped);
+    }
+
+    private static MasterVerifyItem ToMasterItem(DefectRecordEntity defect, MasterStationMappingEntity mapping, byte[] image) =>
+        mapping.UsesManualModel()
+            ? new MasterVerifyItem(defect.Id.ToString("N"), mapping.StationId, string.Empty, image, mapping.ManualMachine, mapping.ManualDefect)
+            : new MasterVerifyItem(defect.Id.ToString("N"), mapping.StationId, mapping.ProductId, image);
 
     private sealed record PendingItem(AiVerdictEntity? Prior, DefectRecordEntity Defect, MasterStationMappingEntity Mapping, MasterVerifyItem? Item);
 
@@ -269,7 +303,7 @@ public sealed class AiVerificationService : IAiVerificationService
         var row = p.Prior ?? new AiVerdictEntity { Id = Guid.NewGuid(), DefectId = p.Defect.Id };
         row.KeyId = p.Defect.KeyId;
         row.MachineCode = p.Defect.MachineCode; row.LineCode = p.Defect.LineCode; row.ModelCode = p.Defect.ModelCode;
-        row.StationId = p.Mapping.StationId; row.ProductId = p.Mapping.ProductId;
+        row.StationId = p.Mapping.StationId; row.ProductId = p.Mapping.TargetLabel();
         row.Verdict = null; row.AnomalyScore = null; row.DefectClass = null; row.BoxesJson = null;
         row.ModelVersionsJson = null; row.ClientMode = null;
         row.MasterJobId = jobId;
@@ -376,11 +410,6 @@ public sealed class AiVerificationService : IAiVerificationService
             .ToList();
     }
 
-    private static bool MappingMatches(MasterStationMappingEntity m, DefectRecordEntity d) =>
-        string.Equals(m.MachineCode, d.MachineCode, StringComparison.OrdinalIgnoreCase)
-        && string.Equals(m.LineCode, d.LineCode, StringComparison.OrdinalIgnoreCase)
-        && string.Equals(m.ModelCode, d.ModelCode, StringComparison.OrdinalIgnoreCase);
-
     private static bool Apply(AiVerdictEntity row, MasterVerifyItemResult result)
     {
         switch (result.Status)
@@ -441,6 +470,30 @@ public sealed class AiVerificationService : IAiVerificationService
             return null;
         }
     }
+}
+
+/// <summary>Which station mapping decides where a defect goes.</summary>
+public static class StationMappings
+{
+    /// <summary>
+    /// The row of the machine/line/model that names this defect, otherwise its row without a defect name. A switched-off
+    /// row is returned as well: switching a defect's row off stops that defect, it does not hand it to the general row.
+    /// </summary>
+    public static MasterStationMappingEntity? For(
+        IEnumerable<MasterStationMappingEntity> mappings, string? machine, string? line, string? model, string? defectName)
+    {
+        var name = defectName?.Trim() ?? string.Empty;
+        MasterStationMappingEntity? general = null;
+        foreach (var m in mappings)
+        {
+            if (!Same(m.MachineCode, machine) || !Same(m.LineCode, line) || !Same(m.ModelCode, model)) continue;
+            if (m.DefectName.Length == 0) general = m;
+            else if (Same(m.DefectName, name)) return m;
+        }
+        return general;
+    }
+
+    private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>Which defect images of a product are worth sending to the AI.</summary>

@@ -14,13 +14,16 @@ public static class DatabaseSeeder
             `MachineCode` varchar(128) NOT NULL,
             `LineCode` varchar(128) NOT NULL,
             `ModelCode` varchar(128) NOT NULL,
+            `DefectName` varchar(128) NOT NULL DEFAULT '',
             `StationId` varchar(128) NOT NULL,
             `ProductId` varchar(128) NOT NULL,
+            `ManualMachine` varchar(64) NOT NULL DEFAULT '',
+            `ManualDefect` varchar(64) NOT NULL DEFAULT '',
             `Enabled` tinyint(1) NOT NULL DEFAULT 1,
             `AutoSubmit` tinyint(1) NOT NULL DEFAULT 0,
             `UpdatedAtUtc` datetime(6) NOT NULL,
             CONSTRAINT `PK_MasterStationMappings` PRIMARY KEY (`Id`),
-            UNIQUE KEY `IX_MasterStationMappings_Scope` (`MachineCode`, `LineCode`, `ModelCode`)
+            UNIQUE KEY `IX_MasterStationMappings_DefectScope` (`MachineCode`, `LineCode`, `ModelCode`, `DefectName`)
         ) CHARACTER SET=utf8mb4;
         """;
 
@@ -796,6 +799,12 @@ public static class DatabaseSeeder
 
         await ExecuteSqlRawIdempotentAsync(db, MasterStationMappingsCreateTableSql, logger, isCritical: true);
         await ExecuteSqlRawIdempotentAsync(db, AiVerdictsCreateTableSql, logger, isCritical: true);
+        await EnsureColumnExistsAsync(db, "MasterStationMappings", "DefectName", "varchar(128) NOT NULL DEFAULT ''", logger);
+        await EnsureColumnExistsAsync(db, "MasterStationMappings", "ManualMachine", "varchar(64) NOT NULL DEFAULT ''", logger);
+        await EnsureColumnExistsAsync(db, "MasterStationMappings", "ManualDefect", "varchar(64) NOT NULL DEFAULT ''", logger);
+        // A mapping is unique per defect name as well. The new key goes in before the old one comes out.
+        await ExecuteSqlRawIdempotentAsync(db, "CREATE UNIQUE INDEX IF NOT EXISTS `IX_MasterStationMappings_DefectScope` ON `MasterStationMappings` (`MachineCode`, `LineCode`, `ModelCode`, `DefectName`);", logger, isCritical: true);
+        await ExecuteSqlRawIdempotentAsync(db, "DROP INDEX IF EXISTS `IX_MasterStationMappings_Scope` ON `MasterStationMappings`;", logger, isCritical: true);
         await EnsureColumnExistsAsync(db, "MasterStationMappings", "AutoSubmit", "tinyint(1) NOT NULL DEFAULT 0", logger);
         await ExecuteSqlRawIdempotentAsync(db, "CREATE INDEX IF NOT EXISTS `IX_DefectRecords_CreatedAtUtc` ON `DefectRecords` (`CreatedAtUtc`);", logger, isCritical: false);
 

@@ -71,7 +71,7 @@ public sealed class AutoVerifyDbContext(DbContextOptions<AutoVerifyDbContext> op
         modelBuilder.Entity<OverkillPipelineExecutionEntity>().HasIndex(x => x.ConfigId);
         modelBuilder.Entity<OverkillPipelineExecutionEntity>().HasIndex(x => x.StartedAtUtc);
 
-        modelBuilder.Entity<MasterStationMappingEntity>().HasIndex(x => new { x.MachineCode, x.LineCode, x.ModelCode }).IsUnique();
+        modelBuilder.Entity<MasterStationMappingEntity>().HasIndex(x => new { x.MachineCode, x.LineCode, x.ModelCode, x.DefectName }).IsUnique();
         modelBuilder.Entity<AiVerdictEntity>().HasIndex(x => x.DefectId).IsUnique();
         modelBuilder.Entity<AiVerdictEntity>().HasIndex(x => x.KeyId);
         modelBuilder.Entity<AiVerdictEntity>().HasIndex(x => new { x.Status, x.MasterJobId });
