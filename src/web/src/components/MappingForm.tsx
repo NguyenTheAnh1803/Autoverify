@@ -84,7 +84,6 @@ export function MappingForm({ mappings, editing, onSave, onCancel }: {
     <section className="panel">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">PUT /ai-verification/mappings</p>
           <h2>
             {!editing ? 'Add station mapping' : editing.defectName ? `Edit mapping for “${editing.defectName}”` : 'Edit mapping for all other defects'}
           </h2>

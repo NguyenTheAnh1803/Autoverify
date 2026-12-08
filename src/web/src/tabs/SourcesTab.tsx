@@ -177,7 +177,6 @@ export function SourcesTab({ onNotice }: { onNotice: (notice: Notice) => void })
     <div className="tab-stack">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">GET /data-sources</p>
           <h2>Verification sources</h2>
         </div>
         <button type="button" onClick={() => setSourceOpen(true)}>
@@ -228,7 +227,6 @@ export function SourcesTab({ onNotice }: { onNotice: (notice: Notice) => void })
 
       <div className="section-heading">
         <div>
-          <p className="eyebrow">GET /database-connections</p>
           <h2>Database connections</h2>
         </div>
         <div className="gap-md" style={{ display: 'flex', flexWrap: 'wrap' }}>

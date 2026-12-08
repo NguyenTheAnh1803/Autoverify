@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { leakageQueueApi } from '../api'
 import { Icon } from '../ui'
 import type { MainSectionId } from '../App'
@@ -78,8 +78,12 @@ export function SidebarNav({
   const leakageCount = progress?.leakageCount ?? 0
   const pendingCount = progress?.pendingCount ?? 0
 
+  const activeIndex = Math.max(0, sections.findIndex((sec) => sec.id === activeSection))
+
   return (
     <nav className="sidebar-nav" aria-label="Primary Navigation">
+      {/* One pill behind the items: it slides to the selected destination instead of jumping. */}
+      <span className="sidebar-nav-indicator" aria-hidden="true" style={{ '--nav-index': activeIndex } as CSSProperties} />
       {sections.map((sec) => {
         const showLeakage = sec.id === 'operations' && leakageCount > 0
         const showPending = sec.id === 'operations' && !showLeakage && pendingCount > 0

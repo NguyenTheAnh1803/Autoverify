@@ -389,7 +389,6 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
       <section className="panel">
         <div className="section-heading" style={{ marginBottom: '14px' }}>
           <div>
-            <p className="eyebrow">SEAWEEDFS STORAGE CONFIGURATION & TEST</p>
             <h2 className="m-0" style={{ fontSize: '18px' }}>SeaweedFS Cluster Connection</h2>
           </div>
           <div className="actions">
@@ -523,7 +522,6 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
       <section className="panel">
         <div className="section-heading" style={{ marginBottom: '14px' }}>
           <div>
-            <p className="eyebrow">MARIADB DEFECT SEARCH & SEAWEEDFS MIGRATION</p>
             <h2 className="m-0" style={{ fontSize: '18px' }}>Defect Feature Offload Workbench</h2>
           </div>
           <div className="actions">
@@ -756,7 +754,6 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
       <section className="panel">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">RAW OBJECT BUCKET REPOSITORY</p>
             <h2 className="m-0" style={{ fontSize: '18px' }}>Stored Objects in SeaweedFS</h2>
           </div>
           <div className="actions">

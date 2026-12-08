@@ -346,7 +346,6 @@ export function QueriesTab({ onNotice }: { onNotice: (notice: Notice) => void })
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">GET /api/v1/overkill-pipeline/configs</p>
                 <h2>Overkill Automated Pipelines (MariaDB)</h2>
               </div>
               <div className="gap-md" style={{ display: 'flex', flexWrap: 'wrap' }}>
@@ -466,7 +465,6 @@ export function QueriesTab({ onNotice }: { onNotice: (notice: Notice) => void })
           <section className="panel" style={{ marginTop: '14px' }}>
             <div className="section-heading">
               <div>
-                <p className="eyebrow">GET /api/v1/overkill-pipeline/executions</p>
                 <h2>Pipeline Execution History</h2>
               </div>
               <div className="hstack gap-md">
@@ -551,7 +549,6 @@ export function QueriesTab({ onNotice }: { onNotice: (notice: Notice) => void })
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">GET /database-connections</p>
                 <h2>MariaDB connection</h2>
               </div>
               <div className="gap-md" style={{ display: 'flex', flexWrap: 'wrap' }}>

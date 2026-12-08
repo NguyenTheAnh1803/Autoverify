@@ -764,7 +764,6 @@ export function OverkillTab({
       <section className="panel">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">Classifier-Driven Anomaly Verification</p>
             <h2>Anomaly Verification: Real NG vs Overkill & Leakage</h2>
             {detectedMachine && (
               <span className="tag-badge" style={{ display: 'inline-flex', marginTop: 6, background: 'var(--status-info-bg)', color: 'var(--blue-700)' }}>
@@ -1167,7 +1166,6 @@ export function OverkillTab({
             <article className="panel">
               <div className="section-heading">
                 <div>
-                  <p className="eyebrow">Recipe / Rule Tuning Recommendations</p>
                   <h3>Analytical Insights & Guidance</h3>
                 </div>
               </div>
@@ -1181,7 +1179,6 @@ export function OverkillTab({
             </article>
 
             <article className="panel risk-panel">
-              <p className="eyebrow">Overall Separation Breakdown</p>
               <h3>Machine Efficiency vs Classifier Rules</h3>
               <div className="vstack mt-3 gap-md">
                 <div className="risk-row">
@@ -1210,7 +1207,6 @@ export function OverkillTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Breakdown by Defect Family</p>
                 <h3>Real NG vs Overkill Ratios across Defect Families</h3>
               </div>
             </div>
@@ -1268,7 +1264,6 @@ export function OverkillTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Breakdown by Defect Class / Name</p>
                 <h3>Defect Details & Threshold Guidance by Class</h3>
               </div>
             </div>
@@ -1326,7 +1321,6 @@ export function OverkillTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Cross-Line Comparison</p>
                 <h3>Throughput, NG Rate & Overkill Benchmarks across Production Lines</h3>
               </div>
               <button
@@ -1525,7 +1519,6 @@ export function OverkillTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Production Line Detailed Comparison</p>
                 <h3>Throughput, Station NG Alarms, Real NG vs Overkill Benchmark ({periodLabel})</h3>
                 <p className="text-xs text-muted mt-1">
                   Metrics aggregated from all units running through (OK + NG IDs) during inspection window: <strong>{periodLabel}</strong>.
@@ -1649,7 +1642,6 @@ export function OverkillTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Visual Evidence Verification</p>
                 <h2>Image View</h2>
                 <p className="text-xs text-muted mt-1">
                   Gallery is paginated. The number on this page is not the full Station NG total.
@@ -1888,7 +1880,6 @@ export function OverkillTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Defect Escape Investigation</p>
                 <h2>Defect Escape (Leakage) Investigation</h2>
                 <p className="text-xs text-muted mt-1">
                   Products judged Pass (OK/G) by inspection stations that actually contain severe defects or violate classifier rule scripts.
@@ -1919,7 +1910,6 @@ export function OverkillTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Defect Escape Audit List</p>
                 <h3>Escaped Products Requiring Immediate Investigation</h3>
               </div>
             </div>
@@ -1969,7 +1959,6 @@ export function OverkillTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Defect Systems</p>
                 <h2>NG Share by Defect Table & Tuning Guidance</h2>
               </div>
             </div>

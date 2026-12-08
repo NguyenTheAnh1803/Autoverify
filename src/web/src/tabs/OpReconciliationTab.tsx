@@ -737,7 +737,6 @@ export function OpReconciliationTab({
       <section className="panel">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">Reconciliation & Overkill Deep-Dive</p>
             <h2>Overkill Classification & Operator Reconciliation</h2>
             <p className="text-xs text-muted mt-1">
               Upload Operator (OP) Excel/CSV review sheets with defect mapping dictionaries to accurately separate <strong>Real Defects</strong> from <strong>Overkill</strong>, then deep-dive into feature distributions to establish Gold Thresholds.
@@ -944,7 +943,6 @@ export function OpReconciliationTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Rate Report & Donut Visualization</p>
                 <h3>All OP Records Reconciled with Product by FOG ID</h3>
                 <p className="text-xs text-muted mt-1">
                   Comprehensive breakdown of OP reviews against Machine AOI judgments with interactive donut analytics.
@@ -1134,7 +1132,6 @@ export function OpReconciliationTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Searchable Reconciliation Ledger</p>
                 <h3>OP Review × Product Result</h3>
               </div>
               <Field label="Rows / page">
@@ -1220,7 +1217,6 @@ export function OpReconciliationTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Reconciliation Insights</p>
                 <h3>Overkill Mitigation Recommendations</h3>
               </div>
             </div>
@@ -1237,7 +1233,6 @@ export function OpReconciliationTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Breakdown by Machine Defect Class</p>
                 <h3>Real Defect vs Overkill Ratios Mapped from Operator Evaluations</h3>
               </div>
             </div>
@@ -1316,7 +1311,6 @@ export function OpReconciliationTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Feature Separation & Threshold Tuning</p>
                 <h2>Deep-Dive Feature Analysis: [{analysis?.deepDive?.targetDefectName || 'None Selected'}]</h2>
                 <p className="text-xs text-muted mt-1">
                   Compare feature distributions (Area, Width, Height, GrayMin, DL Confidence...) between <strong>Overkill</strong> and <strong>Real Defect</strong> samples to establish Gold Thresholds.
@@ -1368,7 +1362,6 @@ export function OpReconciliationTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Feature Distribution Comparison</p>
                 <h3>Measured Feature Statistics: Overkill vs Real Defect</h3>
               </div>
             </div>
@@ -1432,7 +1425,6 @@ export function OpReconciliationTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Verified Overkill Observations</p>
                 <h3>Products Flagged NG by Machine but Confirmed Clean / Acceptable by OP</h3>
               </div>
             </div>
@@ -1507,7 +1499,6 @@ export function OpReconciliationTab({
           <section className="panel">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Dictionary Management</p>
                 <h2>Defect Mapping Dictionary (OP Defect Name → Machine AOI Defect)</h2>
                 <p className="text-xs text-muted mt-1">
                   Translates manual operator entries from Excel review sheets into standard machine defect classes (`DIC_Crack`, `Light_Fail`, `Bridging`...), designating whether the item is a confirmed Real Defect or an Overkill false alarm.
@@ -1571,7 +1562,6 @@ export function OpReconciliationTab({
             <section className="panel">
               <div className="section-heading">
                 <div>
-                  <p className="eyebrow">CLSF Recipe Occurrence Analysis</p>
                   <h2>{clsfAnalysis.packageName}</h2>
                   <p className="text-xs text-muted">Machine {clsfAnalysis.machineCode} · Model {clsfAnalysis.modelCode} · {clsfAnalysis.activeRuleCount}/{clsfAnalysis.totalRules} active rules producing alarms.</p>
                 </div>

@@ -1,0 +1,739 @@
+/* ============================================================================
+   AutoVerify · Material 3 theme ("Yellow Room")
+   Loaded after App.css. It owns the design tokens and the shared component
+   vocabulary; App.css keeps the per-feature layout rules.
+
+   - Neutral tonal palette: stainless steel (cool grey, hue 262).
+   - Primary tonal palette: wafer indigo (hue 272).
+   - Safelight amber is the brand mark and the sign-in room only; it never
+     marks state (amber states are --status-overkill).
+   - Verdict colours (--status-*) are untouched: they mean the same thing everywhere.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Neutral tones (N) */
+  --n-99: oklch(0.992 0.002 262);
+  --n-98: oklch(0.982 0.004 262);
+  --n-96: oklch(0.966 0.006 262);
+  --n-94: oklch(0.952 0.007 262);
+  --n-92: oklch(0.937 0.008 262);
+  --n-90: oklch(0.922 0.009 262);
+  --n-87: oklch(0.885 0.011 262);
+  --n-80: oklch(0.8 0.014 262);
+  --n-70: oklch(0.7 0.017 262);
+  --n-60: oklch(0.6 0.019 262);
+  --n-50: oklch(0.515 0.02 262);
+  --n-40: oklch(0.43 0.021 262);
+  --n-30: oklch(0.35 0.02 262);
+  --n-25: oklch(0.29 0.019 262);
+  --n-20: oklch(0.235 0.017 262);
+  --n-10: oklch(0.17 0.014 262);
+
+  /* Primary tones (P): wafer indigo */
+  --p-99: oklch(0.99 0.008 280);
+  --p-95: oklch(0.965 0.022 278);
+  --p-90: oklch(0.93 0.045 277);
+  --p-80: oklch(0.86 0.08 276);
+  --p-70: oklch(0.76 0.12 275);
+  --p-60: oklch(0.64 0.17 274);
+  --p-50: oklch(0.56 0.2 273);
+  --p-40: oklch(0.49 0.2 272);
+  --p-35: oklch(0.44 0.19 272);
+  --p-30: oklch(0.38 0.17 272);
+  --p-20: oklch(0.3 0.13 272);
+
+  /* Safelight: the photolithography bay's filtered light */
+  --av-safelight: oklch(0.84 0.165 85);
+  --av-safelight-deep: oklch(0.74 0.16 72);
+  --av-safelight-shade: oklch(0.62 0.13 62);
+  --av-safelight-ink: oklch(0.29 0.06 60);
+
+  /* ── M3 colour roles ─────────────────────────────────────────── */
+  --md-primary: var(--p-40);
+  --md-on-primary: #ffffff;
+  --md-primary-container: var(--p-90);
+  --md-on-primary-container: var(--p-20);
+  --md-secondary-container: oklch(0.915 0.04 274);
+  --md-on-secondary-container: oklch(0.27 0.07 272);
+  --md-surface: var(--n-98);
+  --md-surface-dim: var(--n-92);
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: var(--n-96);
+  --md-surface-container: var(--n-94);
+  --md-surface-container-high: var(--n-92);
+  --md-surface-container-highest: var(--n-90);
+  --md-on-surface: var(--n-20);
+  --md-on-surface-variant: var(--n-40);
+  --md-outline: var(--n-60);
+  --md-outline-variant: var(--n-87);
+  --md-inverse-surface: var(--n-25);
+  --md-inverse-on-surface: var(--n-96);
+  --md-error: #b3261e;
+  --md-error-container: #f9dedc;
+  --md-on-error-container: #410e0b;
+  --md-scrim: oklch(0.17 0.014 262 / 0.42);
+
+  /* State layer opacities */
+  --md-state-hover: 8%;
+  --md-state-focus: 10%;
+  --md-state-press: 12%;
+
+  /* Shape */
+  --md-shape-xs: 4px;
+  --md-shape-sm: 8px;
+  --md-shape-md: 12px;
+  --md-shape-lg: 16px;
+  --md-shape-xl: 28px;
+  --md-shape-full: 999px;
+
+  /* Elevation (light, offset shadows: key + ambient) */
+  --md-elev-1: 0 1px 2px oklch(0.17 0.014 262 / 0.12), 0 1px 3px 1px oklch(0.17 0.014 262 / 0.06);
+  --md-elev-2: 0 1px 2px oklch(0.17 0.014 262 / 0.12), 0 2px 6px 2px oklch(0.17 0.014 262 / 0.07);
+  --md-elev-3: 0 4px 8px 3px oklch(0.17 0.014 262 / 0.08), 0 1px 3px oklch(0.17 0.014 262 / 0.12);
+
+  /* Motion (M3 easing and duration tokens) */
+  --md-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md-ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-ease-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --md-dur-short2: 100ms;
+  --md-dur-short4: 200ms;
+  --md-dur-medium2: 300ms;
+  --md-dur-medium4: 400ms;
+  --md-dur-long2: 500ms;
+
+  /* Layout */
+  --av-drawer-width: 272px;
+  --av-topbar-height: 72px;
+
+  /* ── Legacy palette, re-pointed to the tonal palettes ─────────
+     Every tab still reads --slate-* / --blue-*; these mappings re-tint all of them. */
+  --slate-50: var(--n-98);
+  --slate-100: var(--n-96);
+  --slate-200: var(--n-90);
+  --slate-300: var(--n-80);
+  --slate-400: var(--n-70);
+  --slate-500: var(--n-50);
+  --slate-600: var(--n-40);
+  --slate-700: var(--n-30);
+  --slate-800: var(--n-25);
+  --slate-900: var(--n-20);
+  --ink-muted: var(--n-40);
+  --blue-50: var(--p-95);
+  --blue-100: var(--p-90);
+  --blue-200: var(--p-80);
+  --blue-300: var(--p-70);
+  --blue-400: var(--p-60);
+  --blue-500: var(--p-50);
+  --blue-600: var(--p-40);
+  --blue-700: var(--p-35);
+  --blue-800: var(--p-30);
+
+  color: var(--md-on-surface);
+  accent-color: var(--md-primary);
+  caret-color: var(--md-primary);
+}
+
+/* ── Browser surfaces ─────────────────────────────────────────────── */
+::selection { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+html { scrollbar-color: var(--n-80) transparent; scrollbar-width: thin; }
+* { scrollbar-color: var(--n-80) transparent; }
+::-webkit-scrollbar { height: 10px; width: 10px; }
+::-webkit-scrollbar-thumb { background: var(--n-80); background-clip: padding-box; border: 2px solid transparent; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--n-60); }
+::-webkit-scrollbar-track { background: transparent; }
+a { color: var(--md-primary); text-underline-offset: 3px; }
+body { background: var(--md-surface); }
+
+:where(button, input, select, textarea, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}
+
+/* ── Buttons (M3 filled / tonal / outlined / text) ────────────────── */
+button {
+  background: var(--md-primary);
+  border-radius: var(--md-shape-full);
+  color: var(--md-on-primary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  min-height: 36px;
+  padding: 7px 18px;
+  transition:
+    background-color var(--md-dur-short4) var(--md-ease-standard),
+    border-color var(--md-dur-short4) var(--md-ease-standard),
+    color var(--md-dur-short4) var(--md-ease-standard),
+    box-shadow var(--md-dur-short4) var(--md-ease-standard),
+    transform var(--md-dur-short2) var(--md-ease-standard);
+}
+button:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--md-primary), var(--md-on-primary) var(--md-state-hover));
+  box-shadow: var(--md-elev-1);
+}
+button:active:not(:disabled) { transform: scale(0.98); }
+button.secondary {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+button.secondary:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--md-secondary-container), var(--md-on-secondary-container) var(--md-state-hover));
+  box-shadow: none;
+}
+.ghost-button,
+button.ghost-button {
+  background: transparent;
+  border: 1px solid var(--md-outline-variant);
+  color: var(--md-primary);
+}
+.ghost-button:hover:not(:disabled),
+button.ghost-button:hover:not(:disabled) {
+  background: color-mix(in oklab, transparent, var(--md-primary) var(--md-state-hover));
+  border-color: var(--md-outline);
+  box-shadow: none;
+  color: var(--md-primary);
+}
+button.danger {
+  background: transparent;
+  border-color: color-mix(in oklab, var(--md-error) 40%, transparent);
+  color: var(--md-error);
+}
+button.danger:hover:not(:disabled) {
+  background: color-mix(in oklab, transparent, var(--md-error) var(--md-state-hover));
+  border-color: var(--md-error);
+  box-shadow: none;
+}
+button.danger-solid { background: var(--md-error); border-color: var(--md-error); }
+button.danger-solid:hover:not(:disabled) { background: color-mix(in oklab, var(--md-error), black 12%); border-color: transparent; }
+button.btn-sm,
+.table-button { font-size: 12px; min-height: 28px; padding: 4px 12px; }
+button:disabled:not(.nav-btn):not(.primary-action-btn):not(.pipeline-run-button):not(.pagination button) { opacity: 0.38; }
+
+/* ── Text fields (M3 outlined) ────────────────────────────────────── */
+input,
+select,
+textarea {
+  background: var(--md-surface-container-lowest);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-sm);
+  color: var(--md-on-surface);
+  transition: border-color var(--md-dur-short4) var(--md-ease-standard), box-shadow var(--md-dur-short4) var(--md-ease-standard);
+}
+input:hover:not(:disabled):not(:focus),
+select:hover:not(:disabled):not(:focus),
+textarea:hover:not(:disabled):not(:focus) { border-color: var(--md-outline); }
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--md-primary);
+  box-shadow: inset 0 0 0 1px var(--md-primary);
+  outline: none;
+}
+input::placeholder, textarea::placeholder { color: var(--n-50); }
+.login-form label,
+.panel label {
+  color: var(--md-on-surface-variant);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+/* ── Cards and panels (M3 outlined card, flat cleanroom surfaces) ─── */
+.panel,
+.metric-card {
+  background: var(--md-surface-container-lowest);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-md);
+  box-shadow: none;
+}
+.panel h2 { font-size: var(--text-title); font-weight: 650; letter-spacing: -0.01em; }
+.metric-card span { color: var(--md-on-surface-variant); }
+.metric-card strong { font-weight: 650; letter-spacing: -0.02em; }
+
+/* Section labels that remain in tab bodies: sentence-weight labels, not tracked kickers */
+.eyebrow,
+.section-heading > span {
+  color: var(--md-on-surface-variant);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+/* ── Dashboard header and segmented panes ────────────────────────── */
+.dashboard-report-header {
+  background: var(--md-surface-container-low);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-lg);
+  color: var(--md-on-surface);
+}
+.dashboard-report-header .eyebrow { color: var(--md-on-surface-variant); }
+.dashboard-report-header p:last-child { color: var(--md-on-surface-variant); }
+.dashboard-period-control { color: var(--md-on-surface-variant) !important; letter-spacing: 0.01em !important; text-transform: none !important; }
+
+/* M3 segmented buttons */
+.dashboard-horizontal-tabs,
+.workspace-pane-tabs {
+  background: var(--md-surface-container);
+  border-radius: var(--md-shape-lg);
+  padding: 4px;
+}
+.dashboard-horizontal-tabs button,
+.workspace-pane-tabs button {
+  background: transparent;
+  border-radius: var(--md-shape-md);
+  box-shadow: none;
+  color: var(--md-on-surface-variant);
+}
+.dashboard-horizontal-tabs button:hover:not(:disabled),
+.workspace-pane-tabs button:hover:not(:disabled) {
+  background: color-mix(in oklab, transparent, var(--md-on-surface) var(--md-state-hover));
+  box-shadow: none;
+  color: var(--md-on-surface);
+}
+.dashboard-horizontal-tabs button.active,
+.workspace-pane-tabs button.active {
+  background: var(--md-surface-container-lowest);
+  box-shadow: var(--md-elev-1);
+  color: var(--md-on-surface);
+}
+.dashboard-horizontal-tabs button small,
+.workspace-pane-tabs small { color: var(--md-on-surface-variant); }
+
+/* ── Tables ──────────────────────────────────────────────────────── */
+:where(.panel, .modal-body, .analytics-modal-body) table { border-collapse: separate; border-spacing: 0; }
+th {
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface-variant);
+  font-weight: 600;
+}
+tbody tr { transition: background-color var(--md-dur-short2) var(--md-ease-standard); }
+tbody tr:hover > td { background-color: color-mix(in oklab, transparent, var(--md-primary) 4%); }
+
+/* ── Dialogs (M3 dialog shape and scrim; no decorative blur) ─────── */
+.modal-scrim,
+.analytics-modal-backdrop {
+  backdrop-filter: none;
+  background: var(--md-scrim);
+  animation: av-scrim-in var(--md-dur-short4) var(--md-ease-standard);
+}
+.modal-card,
+.analytics-modal {
+  background: var(--md-surface-container-lowest);
+  border: 0;
+  border-radius: var(--md-shape-xl);
+  box-shadow: var(--md-elev-3);
+  animation: av-dialog-in var(--md-dur-medium2) var(--md-ease-decelerate);
+}
+.analytics-modal { border-radius: 24px; }
+.modal-header,
+.analytics-modal-header {
+  background: var(--md-surface-container-lowest);
+  border-bottom: 1px solid var(--md-outline-variant);
+  padding: 16px 24px;
+}
+.modal-body { padding: 16px 24px; }
+.analytics-nav-tabs { background: var(--md-surface-container-lowest); border-bottom: 1px solid var(--md-outline-variant); padding: 0 16px; }
+.analytics-tab {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 -3px 0 transparent;
+  color: var(--md-on-surface-variant);
+  min-height: 44px;
+}
+.analytics-tab:hover { background: color-mix(in oklab, transparent, var(--md-on-surface) var(--md-state-hover)); box-shadow: inset 0 -3px 0 transparent; }
+.analytics-tab.active {
+  background: transparent;
+  border: 0;
+  box-shadow: inset 0 -3px 0 var(--md-primary);
+  color: var(--md-primary);
+}
+@keyframes av-scrim-in { from { opacity: 0; } }
+@keyframes av-dialog-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+
+/* ── Notices (M3 snackbar-like banners) ──────────────────────────── */
+.notice,
+.form-error { border-radius: var(--md-shape-md); }
+.notice { box-shadow: var(--md-elev-2); top: calc(var(--av-topbar-height) + 64px); animation: av-notice-in var(--md-dur-medium2) var(--md-ease-decelerate); }
+@keyframes av-notice-in { from { opacity: 0; transform: translateY(-8px); } }
+
+/* ── Skeletons: steel shimmer ────────────────────────────────────── */
+.skeleton-line { background: linear-gradient(90deg, var(--n-94) 25%, var(--n-90) 50%, var(--n-94) 75%); background-size: 200% 100%; }
+
+/* ============================================================================
+   Shell
+   ========================================================================== */
+.app-shell-vertical {
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  grid-template-columns: var(--av-drawer-width) minmax(0, 1fr);
+}
+
+/* Navigation drawer: standard M3 drawer on surface-container-low */
+.sidebar-vertical {
+  background: var(--md-surface-container-low);
+  border-right: 0;
+  color: var(--md-on-surface-variant);
+  padding: 16px 12px 12px;
+}
+.brand { color: var(--md-on-surface); gap: 12px; margin: 4px 12px 24px; }
+.brand > span {
+  background: var(--av-safelight);
+  border-radius: 10px;
+  box-shadow: inset 0 -2px 0 var(--av-safelight-deep);
+  color: var(--av-safelight-ink);
+  font-size: 13px;
+  font-weight: 800;
+  height: 36px;
+  letter-spacing: -0.04em;
+  width: 36px;
+}
+.brand strong { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+.brand small { color: var(--md-on-surface-variant); font-size: 12px; font-weight: 500; letter-spacing: 0; }
+
+.sidebar-nav { gap: 4px; isolation: isolate; position: relative; }
+.sidebar-nav-indicator {
+  background: var(--md-secondary-container);
+  border-radius: var(--md-shape-full);
+  height: 56px;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  top: 0;
+  transform: translateY(calc(var(--nav-index, 0) * 60px));
+  transition: transform var(--md-dur-medium4) var(--md-ease-emphasized);
+  z-index: -1;
+}
+.sidebar-nav-item {
+  background: transparent;
+  border: 0;
+  border-radius: var(--md-shape-full);
+  box-shadow: none;
+  color: var(--md-on-surface-variant);
+  gap: 12px;
+  height: 56px;
+  min-height: 56px;
+  padding: 0 16px;
+}
+.sidebar-nav-item:hover:not(:disabled) {
+  background: color-mix(in oklab, transparent, var(--md-on-surface) var(--md-state-hover));
+  box-shadow: none;
+  color: var(--md-on-surface);
+}
+.sidebar-nav-item.active,
+.sidebar-nav-item.active:hover:not(:disabled) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--md-on-secondary-container);
+}
+.sidebar-nav-item:active:not(:disabled) { transform: none; }
+.sidebar-nav-item.active .sidebar-nav-icon { color: var(--md-primary); }
+.sidebar-nav-item svg { stroke-width: 1.8; }
+.nav-title { font-size: 14px; font-weight: 600; }
+.sidebar-nav-item.active .nav-title { font-weight: 700; }
+.nav-sub-count { color: var(--md-on-surface-variant); font-size: 12px; font-weight: 400; }
+.sidebar-nav-item.active .nav-sub-count { color: color-mix(in oklab, var(--md-on-secondary-container) 78%, transparent); }
+.sidebar-nav-badge { border-radius: var(--md-shape-full); font-size: 11px; padding: 2px 7px; }
+.sidebar-nav-badge.is-pending { background: var(--status-overkill); }
+
+.sidebar-footer { border-top: 1px solid var(--md-outline-variant); margin: auto 4px 0; padding-top: 12px; }
+.sidebar-status {
+  border-radius: var(--md-shape-full);
+  color: var(--md-on-surface-variant);
+  min-height: 40px;
+  padding: 8px 14px;
+}
+.sidebar-status:hover:not(:disabled) {
+  background: color-mix(in oklab, transparent, var(--md-on-surface) var(--md-state-hover));
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--md-on-surface);
+}
+.status-dot,
+.sidebar-status.is-connected .status-dot { background: var(--status-ok); box-shadow: 0 0 0 3px color-mix(in oklab, var(--status-ok) 22%, transparent); }
+.sidebar-status.is-degraded { color: var(--status-overkill-text); }
+.sidebar-status.is-degraded .status-dot { background: var(--status-overkill); box-shadow: 0 0 0 3px color-mix(in oklab, var(--status-overkill) 22%, transparent); }
+.sidebar-status.is-offline { color: var(--status-ng-text); }
+.sidebar-status.is-offline .status-dot { background: var(--status-ng); box-shadow: 0 0 0 3px color-mix(in oklab, var(--status-ng) 22%, transparent); }
+.sidebar-status.is-checking .status-dot { background: var(--n-60); box-shadow: 0 0 0 3px color-mix(in oklab, var(--n-60) 22%, transparent); }
+.sidebar-status.is-connected .status-dot { animation: av-pulse 2.4s var(--md-ease-standard) infinite; }
+@keyframes av-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px color-mix(in oklab, var(--status-ok) 22%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in oklab, var(--status-ok) 8%, transparent); }
+}
+
+/* Top app bar */
+.workspace-topbar {
+  background: color-mix(in oklab, var(--md-surface) 92%, transparent);
+  border-bottom: 0;
+  box-shadow: none;
+  min-height: var(--av-topbar-height);
+  padding: 14px 32px 8px;
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+}
+.workspace-topbar.is-scrolled { box-shadow: inset 0 -1px 0 var(--md-outline-variant); }
+.topbar-heading { display: grid; gap: 2px; min-width: 0; }
+.topbar-heading h1 { font-size: 24px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
+.topbar-heading p { color: var(--md-on-surface-variant); font-size: 13px; margin: 0; }
+.user-panel { gap: 8px; }
+.user-chip {
+  align-items: center;
+  background: var(--md-surface-container-lowest);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-full);
+  display: inline-flex;
+  gap: 8px;
+  padding: 3px 12px 3px 3px;
+}
+.user-avatar {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-size: 13px;
+  height: 30px;
+  width: 30px;
+}
+.user-name { color: var(--md-on-surface); font-size: 13px; font-weight: 600; }
+
+/* Primary tabs with a sliding ink indicator */
+.module-tabs-bar {
+  background: color-mix(in oklab, var(--md-surface) 92%, transparent);
+  border-bottom: 1px solid var(--md-outline-variant);
+  gap: 16px;
+  padding: 0 32px;
+  position: sticky;
+  top: var(--av-topbar-height);
+  z-index: 19;
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+}
+.module-tabs-list { gap: 0; padding: 0; position: relative; scrollbar-width: none; }
+.module-tabs-list::-webkit-scrollbar { display: none; }
+.module-tab-item,
+.module-tab-item.active {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--md-on-surface-variant);
+  font-size: 13px;
+  font-weight: 600;
+  gap: 8px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 16px;
+}
+.module-tab-item:hover:not(:disabled) {
+  background: color-mix(in oklab, transparent, var(--md-on-surface) var(--md-state-hover));
+  box-shadow: none;
+  color: var(--md-on-surface);
+}
+.module-tab-item:active:not(:disabled) { transform: none; }
+.module-tab-item.active,
+.module-tab-item.active:hover:not(:disabled) { color: var(--md-primary); font-weight: 700; }
+.module-tab-ink {
+  background: var(--md-primary);
+  border-radius: 3px 3px 0 0;
+  bottom: 0;
+  height: 3px;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(var(--ink-x, 0px));
+  transition:
+    transform var(--md-dur-medium4) var(--md-ease-emphasized),
+    width var(--md-dur-medium4) var(--md-ease-emphasized);
+  width: var(--ink-w, 0px);
+}
+.module-tabs-list:not([data-ink-ready]) .module-tab-ink { transition: none; }
+.module-tab-hint { color: var(--md-on-surface-variant); font-size: 12px; font-style: normal; }
+
+.workspace-content { padding: 24px 32px 48px; }
+
+/* ============================================================================
+   Page transitions: an airlock, not a reload.
+   Tab inside a section  → shared X axis (direction follows the tab order).
+   Section to section     → shared Y axis.
+   View Transitions where supported; a CSS entrance for the incoming page otherwise.
+   ========================================================================== */
+.workspace-content { view-transition-name: av-page; }
+.topbar-heading { view-transition-name: av-title; }
+
+::view-transition-group(av-page),
+::view-transition-group(av-title) { animation-duration: var(--md-dur-medium4); animation-timing-function: var(--md-ease-emphasized); }
+::view-transition-old(av-page),
+::view-transition-old(av-title) { animation: av-out-x var(--md-dur-short4) var(--md-ease-accelerate) both; }
+::view-transition-new(av-page),
+::view-transition-new(av-title) { animation: av-in-x var(--md-dur-medium4) var(--md-ease-decelerate) 60ms both; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: var(--md-dur-short4); }
+
+:root[data-nav-dir='back']::view-transition-old(av-page) { animation-name: av-out-x-back; }
+:root[data-nav-dir='back']::view-transition-new(av-page) { animation-name: av-in-x-back; }
+:root[data-nav-dir='section']::view-transition-old(av-page),
+:root[data-nav-dir='section']::view-transition-old(av-title) { animation-name: av-out-y; }
+:root[data-nav-dir='section']::view-transition-new(av-page),
+:root[data-nav-dir='section']::view-transition-new(av-title) { animation-name: av-in-y; }
+
+@keyframes av-out-x { to { opacity: 0; transform: translateX(-28px); } }
+@keyframes av-in-x { from { opacity: 0; transform: translateX(28px); } }
+@keyframes av-out-x-back { to { opacity: 0; transform: translateX(28px); } }
+@keyframes av-in-x-back { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes av-out-y { to { opacity: 0; transform: translateY(-16px); } }
+@keyframes av-in-y { from { opacity: 0; transform: translateY(24px); } }
+
+/* Fallback: browsers without View Transitions still get the incoming page settling in. */
+:root:not([data-vt]) .workspace-content > [data-tab]:not([hidden]) {
+  animation: av-in-y var(--md-dur-medium4) var(--md-ease-decelerate);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(av-page), ::view-transition-old(av-title),
+  :root[data-nav-dir]::view-transition-old(av-page), :root[data-nav-dir]::view-transition-old(av-title) { animation: av-fade-out var(--md-dur-short2) linear both; }
+  ::view-transition-new(av-page), ::view-transition-new(av-title),
+  :root[data-nav-dir]::view-transition-new(av-page), :root[data-nav-dir]::view-transition-new(av-title) { animation: av-fade-in var(--md-dur-short4) linear both; }
+  :root:not([data-vt]) .workspace-content > [data-tab]:not([hidden]) { animation: av-fade-in var(--md-dur-short4) linear; }
+  .sidebar-nav-indicator, .module-tab-ink { transition-duration: 1ms; }
+  .modal-card, .analytics-modal, .notice { animation: av-fade-in var(--md-dur-short4) linear; }
+  .sidebar-status.is-connected .status-dot { animation: none; }
+  button:active:not(:disabled) { transform: none; }
+}
+@keyframes av-fade-out { to { opacity: 0; } }
+@keyframes av-fade-in { from { opacity: 0; } }
+
+/* ============================================================================
+   Sign-in: the Yellow Room
+   ========================================================================== */
+.login-page {
+  background: var(--md-surface);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(400px, 0.85fr);
+  padding: 0;
+}
+.login-room {
+  background:
+    radial-gradient(120% 90% at 30% 35%, var(--av-safelight) 0%, var(--av-safelight-deep) 62%, var(--av-safelight-shade) 100%);
+  color: var(--av-safelight-ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100vh;
+  overflow: hidden;
+  padding: 40px 48px;
+  position: relative;
+}
+.login-brand { align-items: center; display: flex; gap: 12px; position: relative; z-index: 1; }
+.login-brand > span {
+  align-items: center;
+  background: var(--av-safelight-ink);
+  border-radius: 10px;
+  color: var(--av-safelight);
+  display: flex;
+  font-size: 14px;
+  font-weight: 800;
+  height: 40px;
+  justify-content: center;
+  letter-spacing: -0.04em;
+  width: 40px;
+}
+.login-brand strong { font-size: 18px; letter-spacing: -0.02em; }
+.login-wafer {
+  aspect-ratio: 1;
+  height: auto;
+  pointer-events: none;
+  position: absolute;
+  right: -14%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(86vh, 78%);
+}
+.login-wafer .wafer-disc { fill: color-mix(in oklab, var(--av-safelight) 70%, white); stroke: var(--av-safelight-shade); stroke-width: 1.5; }
+.login-wafer .wafer-die { fill: color-mix(in oklab, var(--av-safelight) 82%, white); stroke: color-mix(in oklab, var(--av-safelight-shade) 55%, transparent); stroke-width: 0.6; }
+.login-wafer .wafer-die.is-flagged { fill: var(--av-safelight-ink); stroke: none; }
+.login-wafer .wafer-die.is-review { fill: var(--av-safelight-shade); stroke: none; }
+.login-wafer .wafer-scan {
+  fill: none;
+  stroke: var(--av-safelight-ink);
+  stroke-dasharray: 4 6;
+  stroke-width: 1.2;
+  opacity: 0.55;
+}
+.login-wafer .wafer-scanline {
+  animation: av-wafer-scan 7s var(--md-ease-standard) infinite alternate;
+  fill: color-mix(in oklab, white 55%, transparent);
+  mix-blend-mode: soft-light;
+}
+@keyframes av-wafer-scan { from { transform: translateY(-40px); } to { transform: translateY(460px); } }
+.login-room-copy { max-width: 440px; position: relative; z-index: 1; }
+.login-room-copy p { font-size: 15px; font-weight: 500; line-height: 1.55; margin: 0; }
+.login-room-copy small { display: block; font-size: 12px; font-weight: 600; margin-top: 12px; opacity: 0.8; }
+
+.login-panel {
+  align-items: center;
+  background: var(--md-surface-container-lowest);
+  display: flex;
+  justify-content: center;
+  padding: 48px;
+}
+.login-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--md-on-surface);
+  max-width: 400px;
+  padding: 0;
+  width: 100%;
+  animation: av-in-y var(--md-dur-long2) var(--md-ease-decelerate);
+}
+.login-card h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.login-card > .muted { font-size: 14px; line-height: 1.5; margin: 0; }
+.login-form { gap: 16px; margin-top: 32px; }
+.login-form input { height: 44px; font-size: 14px; }
+.login-form button[type='submit'] { font-size: 14px; margin-top: 8px; min-height: 44px; }
+.password-toggle,
+button.password-toggle {
+  background: transparent;
+  border: 1px solid var(--md-outline-variant);
+  color: var(--md-primary);
+  min-width: 64px;
+}
+.password-toggle:hover:not(:disabled) { background: color-mix(in oklab, transparent, var(--md-primary) var(--md-state-hover)); box-shadow: none; }
+.security-note { margin-top: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .login-wafer .wafer-scanline { animation: none; opacity: 0; }
+  .login-card { animation: none; }
+}
+
+/* ============================================================================
+   Responsive
+   ========================================================================== */
+@media (max-width: 1024px) {
+  /* App.css turns the drawer into a horizontal bar here: the indicator becomes the item's own fill. */
+  .sidebar-vertical { padding: 12px 16px; }
+  .brand { margin: 0 4px 12px; }
+  .sidebar-nav-indicator { display: none; }
+  .sidebar-nav-item.active,
+  .sidebar-nav-item.active:hover:not(:disabled) { background: var(--md-secondary-container); }
+  .workspace-topbar, .module-tabs-bar { padding-inline: 20px; }
+  .workspace-content { padding: 20px 20px 40px; }
+  .login-page { grid-template-columns: 1fr; }
+  .login-room { min-height: 260px; padding: 28px 24px; }
+  .login-wafer { right: -18%; width: 420px; }
+  .module-tab-hint { display: none; }
+}
+@media (max-width: 768px) {
+  .topbar-heading p { display: none; }
+  .workspace-topbar { position: static; }
+  .module-tabs-bar { top: 0; }
+  .login-panel { padding: 32px 24px; }
+  .user-name { display: none; }
+}
+.login-wafer .wafer-notch { fill: var(--av-safelight-deep); }

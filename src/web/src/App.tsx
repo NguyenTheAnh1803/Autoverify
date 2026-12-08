@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
+import { flushSync } from 'react-dom'
 import './App.css'
+import './theme.css'
 import { ApiError, authApi, setUnauthorizedHandler } from './api'
 import { SidebarApiStatus } from './components/SidebarApiStatus'
 import { SidebarNav } from './components/SidebarNav'
@@ -93,6 +95,78 @@ function parseRoute(hash: string): { section: MainSectionId; tab: TabId } | null
 
 function formatRoute(section: MainSectionId, tab: TabId): string {
   return section === 'dashboard' ? '#/dashboard' : `#/${section}/${tab}`
+}
+
+type NavDirection = 'forward' | 'back' | 'section'
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => void) => { finished: Promise<void> }
+}
+
+const supportsViewTransitions = typeof document !== 'undefined' && 'startViewTransition' in document
+if (supportsViewTransitions) document.documentElement.dataset.vt = 'on'
+
+/**
+ * Runs a page change as a view transition: the outgoing page leaves and the incoming one arrives along one axis
+ * (sideways between tabs of a section, vertically between sections). Without support, or with the tab hidden,
+ * the change is applied at once and theme.css gives the incoming page a short entrance instead.
+ */
+function runPageTransition(direction: NavDirection, update: () => void) {
+  const doc = document as ViewTransitionDocument
+  if (!doc.startViewTransition || document.hidden) {
+    update()
+    return
+  }
+  const root = document.documentElement
+  root.dataset.navDir = direction
+  const transition = doc.startViewTransition(() => flushSync(update))
+  void transition.finished.finally(() => {
+    if (root.dataset.navDir === direction) delete root.dataset.navDir
+  })
+}
+
+function tabOrder(section: MainSectionId, tab: TabId): number {
+  return SECTIONS.find((item) => item.id === section)?.subTabs?.findIndex((sub) => sub.id === tab) ?? 0
+}
+
+/** Rows of the sign-in wafer map: which dies sit fully inside the disc, and a fixed scatter of flagged ones. */
+const WAFER_DIES = (() => {
+  const dies: { x: number; y: number; state: '' | 'is-flagged' | 'is-review' }[] = []
+  const size = 17
+  const gap = 3
+  const radius = 176
+  for (let row = -11; row <= 11; row += 1) {
+    for (let col = -11; col <= 11; col += 1) {
+      const x = 200 + col * (size + gap) - size / 2
+      const y = 200 + row * (size + gap) - size / 2
+      const corners = [[x, y], [x + size, y], [x, y + size], [x + size, y + size]]
+      if (!corners.every(([cx, cy]) => Math.hypot(cx - 200, cy - 200) <= radius)) continue
+      const hash = Math.abs(Math.sin(row * 12.9898 + col * 78.233) * 43758.5453) % 1
+      dies.push({ x, y, state: hash > 0.955 ? 'is-flagged' : hash > 0.91 ? 'is-review' : '' })
+    }
+  }
+  return dies
+})()
+
+function WaferMap() {
+  return (
+    <svg className="login-wafer" viewBox="0 0 400 400" aria-hidden="true">
+      <defs>
+        <clipPath id="wafer-clip">
+          <circle cx="200" cy="200" r="188" />
+        </clipPath>
+      </defs>
+      <circle className="wafer-scan" cx="200" cy="200" r="197" />
+      <circle className="wafer-disc" cx="200" cy="200" r="188" />
+      <circle className="wafer-notch" cx="200" cy="389" r="7" />
+      <g clipPath="url(#wafer-clip)">
+        {WAFER_DIES.map((die) => (
+          <rect key={`${die.x}-${die.y}`} className={`wafer-die ${die.state}`} x={die.x} y={die.y} width="17" height="17" rx="1.5" />
+        ))}
+        <rect className="wafer-scanline" x="0" y="0" width="400" height="34" />
+      </g>
+    </svg>
+  )
 }
 
 function App() {
@@ -195,8 +269,19 @@ function LoginScreen({
   const prefill = import.meta.env.DEV
   return (
     <main className="login-page">
+      <section className="login-room" aria-label="AutoVerify">
+        <div className="login-brand">
+          <span aria-hidden="true">AV</span>
+          <strong>AutoVerify</strong>
+        </div>
+        <WaferMap />
+        <div className="login-room-copy">
+          <p>Rule scripts, deep-learning verdicts and operator review in one decision cascade, checked against leakage before a rule ships.</p>
+          <small>AOI defect verification · Overkill &amp; leakage</small>
+        </div>
+      </section>
+      <div className="login-panel">
       <section className="login-card">
-        <p className="eyebrow">AutoVerify System</p>
         <h1>Operational verification console</h1>
         <p className="muted">Sign in to import ID lists, run verification scans, and investigate anomalies.</p>
         <form onSubmit={(event) => void onLogin(event)} className="login-form">
@@ -231,6 +316,7 @@ function LoginScreen({
         </form>
         {prefill ? <p className="security-note">Development build: sign-in is prefilled with the temporary MVP account.</p> : null}
       </section>
+      </div>
     </main>
   )
 }
@@ -248,12 +334,25 @@ function Workspace({ user, onLogout }: { user: UserProfile; onLogout: () => void
 
   const currentTabId = section === 'dashboard' ? 'overview' : activeSubTab[section]
   const currentTabRef = useRef<TabId>(currentTabId)
+  const currentSectionRef = useRef<MainSectionId>(section)
   const scrollByTab = useRef<Partial<Record<TabId, number>>>({})
 
   const navigate = useCallback((nextSection: MainSectionId, nextTab: TabId) => {
-    scrollByTab.current[currentTabRef.current] = window.scrollY
-    setSection(nextSection)
-    setActiveSubTab((prev) => (prev[nextSection] === nextTab ? prev : { ...prev, [nextSection]: nextTab }))
+    const fromSection = currentSectionRef.current
+    const fromTab = currentTabRef.current
+    const target = nextSection === 'dashboard' ? 'overview' : nextTab
+    const update = () => {
+      scrollByTab.current[fromTab] = window.scrollY
+      setSection(nextSection)
+      setActiveSubTab((prev) => (prev[nextSection] === nextTab ? prev : { ...prev, [nextSection]: nextTab }))
+    }
+    if (fromSection === nextSection && fromTab === target) {
+      update()
+      return
+    }
+    const direction: NavDirection =
+      fromSection !== nextSection ? 'section' : tabOrder(nextSection, target) >= tabOrder(fromSection, fromTab) ? 'forward' : 'back'
+    runPageTransition(direction, update)
   }, [])
 
   const [productHandoff, setProductHandoff] = useState<ProductHandoff | null>(null)
@@ -325,6 +424,7 @@ function Workspace({ user, onLogout }: { user: UserProfile; onLogout: () => void
   // Keep the address bar in step with the tab, and follow Back/Forward and edited links.
   useEffect(() => {
     currentTabRef.current = currentTabId
+    currentSectionRef.current = section
     const next = formatRoute(section, currentTabId)
     if (window.location.hash === next) return
     if (window.location.hash.startsWith('#/')) window.location.hash = next
@@ -353,9 +453,38 @@ function Workspace({ user, onLogout }: { user: UserProfile; onLogout: () => void
   }, [visibleTabs])
 
   // Back on a tab: put the page back where it was, or at the top for a tab seen the first time.
-  useEffect(() => {
+  // A layout effect, so a view transition captures the incoming page already at its scroll position.
+  useLayoutEffect(() => {
     window.scrollTo(0, scrollByTab.current[currentTabId] ?? 0)
   }, [currentTabId])
+
+  // The top bar draws its bottom edge only once content scrolls underneath it.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // The ink under the selected tab slides to the next one: measure where the selected tab sits in the strip.
+  const tabListRef = useRef<HTMLDivElement>(null)
+  const [ink, setInk] = useState<{ x: number; w: number } | null>(null)
+  useLayoutEffect(() => {
+    const list = tabListRef.current
+    if (!list) {
+      setInk(null)
+      return
+    }
+    const measure = () => {
+      const tab = list.querySelector<HTMLElement>(`#tab-${currentTabId}`)
+      if (tab) setInk({ x: tab.offsetLeft, w: tab.offsetWidth })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [currentTabId, section])
 
   return (
     <div className="app-shell-vertical">
@@ -369,11 +498,10 @@ function Workspace({ user, onLogout }: { user: UserProfile; onLogout: () => void
           <span>AV</span>
           <div>
             <strong>AutoVerify</strong>
-            <small>VERIFICATION SYSTEM</small>
+            <small>Verification system</small>
           </div>
         </div>
 
-        <div className="sidebar-section-title">MAIN NAVIGATION</div>
         <SidebarNav
           sections={SECTIONS}
           activeSection={section}
@@ -389,16 +517,18 @@ function Workspace({ user, onLogout }: { user: UserProfile; onLogout: () => void
       {/* Main Workspace Area */}
       <div className="workspace-wrapper">
         {/* Workspace Top Header */}
-        <header className="workspace-topbar">
+        <header className={`workspace-topbar${scrolled ? ' is-scrolled' : ''}`}>
           <div className="topbar-heading">
-            <p className="eyebrow">{currentSection.description}</p>
             <h1>{currentSection.label}</h1>
+            <p>{currentSection.description}</p>
           </div>
           <div className="user-panel">
-            <span className="user-avatar" aria-hidden="true">
-              {user.displayName.slice(0, 1)}
+            <span className="user-chip">
+              <span className="user-avatar" aria-hidden="true">
+                {user.displayName.slice(0, 1)}
+              </span>
+              <span className="user-name">{user.displayName}</span>
             </span>
-            <span className="user-name">{user.displayName}</span>
             <button type="button" className="ghost-button compact" onClick={onLogout}>
               Log out
             </button>
@@ -408,7 +538,13 @@ function Workspace({ user, onLogout }: { user: UserProfile; onLogout: () => void
         {/* Horizontal Module Sub-tabs Bar */}
         {currentSection.subTabs ? (
           <section className="module-tabs-bar" aria-label={`${currentSection.label} pages`}>
-            <div className="module-tabs-list" role="tablist" aria-label={currentSection.label}>
+            <div
+              ref={tabListRef}
+              className="module-tabs-list"
+              role="tablist"
+              aria-label={currentSection.label}
+              data-ink-ready={ink ? '' : undefined}
+            >
               {currentSection.subTabs.map((sub, index) => (
                 <button
                   key={sub.id}
@@ -428,6 +564,11 @@ function Workspace({ user, onLogout }: { user: UserProfile; onLogout: () => void
                   <span>{sub.label}</span>
                 </button>
               ))}
+              <span
+                className="module-tab-ink"
+                aria-hidden="true"
+                style={{ '--ink-x': `${ink?.x ?? 0}px`, '--ink-w': `${ink?.w ?? 0}px` } as CSSProperties}
+              />
             </div>
             {currentSubTab?.description ? (
               <span className="module-tab-hint">{currentSubTab.description}</span>

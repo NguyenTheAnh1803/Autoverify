@@ -92,7 +92,6 @@ export function ScansTab({ onNotice }: { onNotice: (notice: Notice) => void }) {
     <div className="tab-stack">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">GET /scan-executions</p>
           <h2>Verification executions</h2>
         </div>
         <button type="button" onClick={() => setRunOpen(true)}>

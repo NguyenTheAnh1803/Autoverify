@@ -390,7 +390,6 @@ export function ProductsTab({
       <>
       <div className="section-heading">
         <div>
-          <p className="eyebrow">GET /products</p>
           <h2>Product records</h2>
         </div>
         <div className="actions">
@@ -487,7 +486,6 @@ export function ProductsTab({
         <section className="panel">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">POST /products/scan</p>
               <h2>Latest multi-table scan</h2>
             </div>
             <span>

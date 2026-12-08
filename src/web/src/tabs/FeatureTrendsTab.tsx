@@ -123,7 +123,6 @@ export function FeatureTrendsTab({
     <div className="feature-trends-workspace">
       <section className="feature-trends-hero">
         <div>
-          <p className="eyebrow">FEATURE INTELLIGENCE WORKSPACE</p>
           <h2>Feature Trends & Process Drift</h2>
           <p>
             Analyze how numerical AOI features change over time, identify early drift, and connect feature movement
@@ -197,7 +196,6 @@ export function FeatureTrendsTab({
       <section className="feature-roadmap-panel">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">ANALYSIS ROADMAP</p>
             <h3>Recommended Feature Trend Analysis Flow</h3>
           </div>
           <span className="feature-roadmap-note">Baseline → Correlate → Compare → Predict</span>

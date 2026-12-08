@@ -491,7 +491,6 @@ export function LeakageOpsTab({ onNotice }: { onNotice: (notice: Notice) => void
         <article className="panel form-panel">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">MANUAL QUERY INGESTION · ESCAPE RISK VERIFICATION</p>
               <h2>Leakage Manual Verification Pipeline</h2>
             </div>
             <span className="anomaly-pill leakage"><Icon name="search" className="icon inline-icon" />Leakage Ingestion</span>
@@ -730,7 +729,6 @@ export function LeakageOpsTab({ onNotice }: { onNotice: (notice: Notice) => void
 
         {/* Informational Guidelines Panel */}
         <article className="panel info-panel">
-          <p className="eyebrow">AUTOMATED VERIFICATION LOGIC</p>
           <h2>How Leakage Detection Operates</h2>
           <div className="csv-concept-hint mt-3">
             <strong>1. Immediate Pending Enqueue:</strong> IDs are saved locally into <code>LeakageQueueItems</code> right after ingestion, guaranteeing no loss of query state.
@@ -751,7 +749,6 @@ export function LeakageOpsTab({ onNotice }: { onNotice: (notice: Notice) => void
       <section className="panel">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">REAL-TIME QUEUE STATUS</p>
             <h2>Queue Metrics & Execution Progress</h2>
           </div>
           {isProcessing ? (
@@ -816,7 +813,6 @@ export function LeakageOpsTab({ onNotice }: { onNotice: (notice: Notice) => void
       <section className="panel">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">WORKFLOW CONTROLS</p>
             <h2>Queue Management</h2>
           </div>
           <div className="actions m-0">
@@ -931,7 +927,6 @@ export function LeakageOpsTab({ onNotice }: { onNotice: (notice: Notice) => void
       <section className="panel operations-record-panel">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">DATABASE QUEUE ITEMS</p>
             <h2>Queue Records ({totalCount} Total)</h2>
             <p className="field-hint">Core status is shown here. Use Inspect for full product and defect evidence.</p>
           </div>

@@ -179,7 +179,6 @@ export function ImportTab({ onNotice }: { onNotice: (notice: Notice) => void }) 
         <article className="panel form-panel">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">POST /imports/preview</p>
               <h2>Verify {category}</h2>
             </div>
           </div>
@@ -304,7 +303,6 @@ export function ImportTab({ onNotice }: { onNotice: (notice: Notice) => void }) 
         </article>
 
         <article className="panel info-panel">
-          <p className="eyebrow">Preview result</p>
           <h2>Validation summary</h2>
           {preview ? (
             <>
@@ -368,7 +366,6 @@ export function ImportTab({ onNotice }: { onNotice: (notice: Notice) => void }) 
         <section className="panel">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">POST /verify/{verifyResult.category.toLowerCase()}</p>
               <h2>Latest {verifyResult.category} batch</h2>
             </div>
             <span>

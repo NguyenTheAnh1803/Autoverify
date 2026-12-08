@@ -44,7 +44,6 @@ export function HistoryTab({ onNotice }: { onNotice: (notice: Notice) => void })
     <div className="tab-stack">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">GET /verification-history</p>
           <h2>Overkill + Leakage history</h2>
         </div>
       </div>

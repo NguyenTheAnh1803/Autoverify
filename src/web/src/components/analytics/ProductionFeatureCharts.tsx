@@ -232,7 +232,6 @@ export function ProductionFeatureCharts({
     <section className="panel production-feature-panel">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">PACED FEATURE EXTRACTION</p>
           <h2>Load production features in small batches</h2>
         </div>
         <div className="production-feature-actions">

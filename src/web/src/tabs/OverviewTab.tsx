@@ -163,7 +163,6 @@ function ProductionReport({ view, report }: { view: DashboardView; report: Dashb
         <article className="panel dashboard-chart-panel">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">REAL PRODUCTION DATA</p>
               <h2>{title} rate trend</h2>
             </div>
             <span className="dashboard-updated-at">Last data: {formatDate(report.lastUpdatedAtUtc)}</span>
@@ -178,7 +177,6 @@ function ProductionReport({ view, report }: { view: DashboardView; report: Dashb
         <article className="panel dashboard-chart-panel">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">GROUPED BY DEFECT NAME</p>
               <h2>Defect distribution</h2>
             </div>
             <span className="dashboard-updated-at">Top {report.defectsByName.length || 0}</span>
@@ -238,7 +236,6 @@ export function OverviewTab({
     <div className="dashboard-production-workspace">
       <section className="dashboard-report-header">
         <div>
-          <p className="eyebrow">PRODUCTION REPORTING</p>
           <h2>Overkill & Leakage Dashboard</h2>
           <p>All values are aggregated from stored production, verification, defect, and queue records. No sample metrics are used.</p>
         </div>

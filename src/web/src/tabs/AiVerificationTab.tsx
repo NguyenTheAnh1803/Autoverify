@@ -114,7 +114,6 @@ export function AiVerificationTab({ onNotice }: { onNotice: (notice: Notice) => 
       <section className="panel">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">POST /master/test-connection</p>
             <h2>Connection to Master Server</h2>
           </div>
           <Button type="button" onClick={() => void testConnection()} loading={testing}>

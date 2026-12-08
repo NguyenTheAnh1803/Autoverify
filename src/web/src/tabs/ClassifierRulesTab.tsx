@@ -249,7 +249,6 @@ export function ClassifierRulesTab({ onNotice }: { onNotice: (notice: Notice) =>
       <section className="panel">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">AOI Recipe & Machine Classifier Rules</p>
             <h2>Classifier Rules & Script Management</h2>
             <p className="text-xs text-muted mt-1">
               Configure defect classification scripts (Light_Fail, DIC_Crack...), batch import AOI JSON rules, and test logic interactively.

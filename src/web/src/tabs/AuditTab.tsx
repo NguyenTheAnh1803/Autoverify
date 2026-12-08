@@ -33,7 +33,6 @@ export function AuditTab({ onNotice }: { onNotice: (notice: Notice) => void }) {
       <section className="panel">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">GET /system/health</p>
             <h2>Service health</h2>
           </div>
           {health ? <StatusPill value={health.status} /> : null}

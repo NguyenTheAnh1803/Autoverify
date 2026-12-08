@@ -171,7 +171,6 @@ export function OpInputTab({ onNotice }: { onNotice: (notice: Notice) => void })
       <section className="panel">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">Product-linked Operator Review Intelligence</p>
             <h2>{mode === 'analysis' ? 'OP Reconciliation Dashboard & Deep-Dive' : 'OP Review Import Tools'}</h2>
             <p className="text-xs text-muted mt-1">
               {mode === 'analysis'
@@ -216,7 +215,6 @@ export function OpInputTab({ onNotice }: { onNotice: (notice: Notice) => void })
         <section className="panel">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">Fast Text Import</p>
               <h3>{mode === 'clipboard' ? 'Paste Clipboard Data' : 'Paste CSV / TSV Content'}</h3>
             </div>
             <div className="gap-md" style={{ display: 'flex', flexWrap: 'wrap' }}>
