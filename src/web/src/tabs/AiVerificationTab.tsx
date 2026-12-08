@@ -17,6 +17,7 @@ export function AiVerificationTab({ onNotice }: { onNotice: (notice: Notice) => 
   const [editing, setEditing] = useState<AiMapping | null>(null)
   // A new number empties the form after a save or a cancelled edit.
   const [formVersion, setFormVersion] = useState(0)
+  const [nowMs, setNowMs] = useState(() => Date.now())
 
   const list = useLoadStatus()
   const { begin, succeed, fail } = list
@@ -27,12 +28,13 @@ export function AiVerificationTab({ onNotice }: { onNotice: (notice: Notice) => 
       const [nextStatus, nextMappings] = await Promise.all([aiVerificationApi.status(), aiVerificationApi.mappings()])
       setStatus(nextStatus)
       setMappings(nextMappings)
+      setNowMs(Date.now())
       succeed()
     } catch (error) {
       fail(error)
       onNotice({ tone: 'error', message: error instanceof Error ? error.message : 'Failed to load AI verification settings.' })
     }
-  }, [onNotice])
+  }, [begin, succeed, fail, onNotice])
 
   useEffect(() => {
     void load()
@@ -78,7 +80,7 @@ export function AiVerificationTab({ onNotice }: { onNotice: (notice: Notice) => 
   }
 
   const pausedUntil = parseServerTime(status?.dispatch.pausedUntilUtc)
-  const paused = pausedUntil !== null && pausedUntil > Date.now()
+  const paused = pausedUntil !== null && pausedUntil > nowMs
 
   return (
     <div className="tab-stack">
@@ -87,13 +89,13 @@ export function AiVerificationTab({ onNotice }: { onNotice: (notice: Notice) => 
           label="Master Server"
           value={status ? (status.configured ? 'Configured' : 'Not configured') : '…'}
           tone={status?.configured ? 'success' : 'warning'}
-          hint="MasterServer:BaseUrl in appsettings"
+          hint="Configured AI gateway endpoint"
         />
         <MetricCard
           label="Verdict polling"
           value={status ? (status.enabled ? `Every ${status.pollIntervalSeconds}s` : 'Off') : '…'}
           tone={status?.enabled ? 'success' : 'warning'}
-          hint="AiVerification:Enabled"
+          hint="Background verdict sync"
         />
         <MetricCard
           label="Auto-submit"
@@ -151,7 +153,7 @@ export function AiVerificationTab({ onNotice }: { onNotice: (notice: Notice) => 
       />
 
       <DataTable
-        eyebrow="GET /ai-verification/mappings"
+        eyebrow="STATION ROUTING"
         title="Station mappings"
         columns={['Machine / line / model', 'Defect', 'Station', 'Judged by', 'Enabled', 'Auto-submit', 'Updated', '']}
         empty="No mappings yet. Add one above before any image can be sent to the AI."

@@ -558,7 +558,7 @@ export function PipelineFormModal({
   return (
     <Modal
       title={pipelineForm.id ? `Edit Pipeline · ${pipelineForm.name}` : 'New Overkill MariaDB Pipeline'}
-      description={pipelineForm.id ? 'PUT /api/v1/overkill-pipeline/configs/{id}' : 'POST /api/v1/overkill-pipeline/configs'}
+      description={pipelineForm.id ? 'Update automated Overkill pipeline schedule and table mappings' : 'Configure a new automated Overkill query pipeline'}
       open
       onClose={onClose}
       wide
@@ -690,16 +690,16 @@ export function PipelineFormModal({
             <table className="product-query-table">
               <thead>
                 <tr>
-                  <th>Product table *</th>
-                  <th>Product ID *</th>
-                  <th>Defect FK *</th>
-                  <th>Judge column *</th>
-                  <th>Judge values *</th>
-                  <th>Inspection time</th>
-                  <th>Zone</th>
-                  <th>Defect name</th>
-                  <th>Lookback (h)</th>
-                  <th>Batch size</th>
+                  <th scope="col">Product table *</th>
+                  <th scope="col">Product ID *</th>
+                  <th scope="col">Defect FK *</th>
+                  <th scope="col">Judge column *</th>
+                  <th scope="col">Judge values *</th>
+                  <th scope="col">Inspection time</th>
+                  <th scope="col">Zone</th>
+                  <th scope="col">Defect name</th>
+                  <th scope="col">Lookback (h)</th>
+                  <th scope="col">Batch size</th>
                 </tr>
               </thead>
               <tbody>
@@ -963,13 +963,13 @@ export function PipelineFormModal({
                     <table className="analytics-data-table m-0" role="table" >
                       <thead>
                         <tr>
-                          <th style={{ width: '30px' }}>#</th>
-                          <th>Table Name</th>
-                          <th>Display Label</th>
-                          <th>FK Column</th>
-                          <th>Judge Col</th>
-                          <th>Defect Name Col</th>
-                          <th>Feature Col</th>
+                          <th scope="col" style={{ width: '30px' }}>#</th>
+                          <th scope="col">Table Name</th>
+                          <th scope="col">Display Label</th>
+                          <th scope="col">FK Column</th>
+                          <th scope="col">Judge Col</th>
+                          <th scope="col">Defect Name Col</th>
+                          <th scope="col">Feature Col</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1025,20 +1025,20 @@ export function PipelineFormModal({
             <table className="defect-grid-table">
               <thead>
                 <tr>
-                  <th style={{ width: '32px', textAlign: 'center' }}>#</th>
-                  <th style={{ minWidth: '135px' }}>Table Name *</th>
-                  <th style={{ minWidth: '120px' }}>Display Label</th>
-                  <th style={{ width: '90px' }}>FK Column *</th>
-                  <th style={{ width: '90px' }}>Defect Name *</th>
-                  <th style={{ width: '75px' }}>Judge</th>
-                  <th style={{ width: '90px' }}>Image Path</th>
-                  <th style={{ width: '80px' }}>Feature</th>
-                  <th style={{ width: '80px' }}>Reason</th>
-                  <th style={{ width: '80px' }}>Eqp Name</th>
-                  <th style={{ width: '70px' }}>Emno</th>
-                  <th style={{ width: '85px' }}>Spec Name</th>
-                  <th style={{ width: '65px' }}>Priority</th>
-                  <th style={{ width: '80px', textAlign: 'center' }}>Actions</th>
+                  <th scope="col" style={{ width: '32px', textAlign: 'center' }}>#</th>
+                  <th scope="col" style={{ minWidth: '135px' }}>Table Name *</th>
+                  <th scope="col" style={{ minWidth: '120px' }}>Display Label</th>
+                  <th scope="col" style={{ width: '90px' }}>FK Column *</th>
+                  <th scope="col" style={{ width: '90px' }}>Defect Name *</th>
+                  <th scope="col" style={{ width: '75px' }}>Judge</th>
+                  <th scope="col" style={{ width: '90px' }}>Image Path</th>
+                  <th scope="col" style={{ width: '80px' }}>Feature</th>
+                  <th scope="col" style={{ width: '80px' }}>Reason</th>
+                  <th scope="col" style={{ width: '80px' }}>Eqp Name</th>
+                  <th scope="col" style={{ width: '70px' }}>Emno</th>
+                  <th scope="col" style={{ width: '85px' }}>Spec Name</th>
+                  <th scope="col" style={{ width: '65px' }}>Priority</th>
+                  <th scope="col" style={{ width: '80px', textAlign: 'center' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -1621,7 +1621,7 @@ export function PipelineFormModal({
                       <thead>
                         <tr>
                           {previewCols.map((k) => (
-                            <th key={k}>{k}</th>
+                            <th scope="col" key={k}>{k}</th>
                           ))}
                         </tr>
                       </thead>
@@ -1661,7 +1661,7 @@ export function PipelineFormModal({
                         <thead>
                           <tr>
                             {defectCols.map((k) => (
-                              <th key={k}>{k}</th>
+                              <th scope="col" key={k}>{k}</th>
                             ))}
                           </tr>
                         </thead>

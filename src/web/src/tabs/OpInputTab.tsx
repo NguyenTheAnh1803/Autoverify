@@ -247,7 +247,7 @@ export function OpInputTab({ onNotice }: { onNotice: (notice: Notice) => void })
               <div className="table-responsive w-full" style={{ maxHeight: 440, overflow: 'auto' }}>
                 <table className="analytics-data-table w-full" style={{ tableLayout: 'fixed', minWidth: 680 }}>
                   <colgroup><col style={{ width: 56 }} /><col style={{ width: 250 }} /><col /><col style={{ width: 110 }} /></colgroup>
-                  <thead><tr><th>#</th><th>FOG ID</th><th>OP Defect</th><th>OP Judge</th></tr></thead>
+                  <thead><tr><th scope="col">#</th><th scope="col">FOG ID</th><th scope="col">OP Defect</th><th scope="col">OP Judge</th></tr></thead>
                   <tbody>{pagedPreviewRows.map((row, index) => (
                     <tr key={`${row.keyId}-${(previewPage - 1) * previewPageSize + index}`}>
                       <td>{(previewPage - 1) * previewPageSize + index + 1}</td>

@@ -235,8 +235,9 @@ return MCL_Block1 or MCL_Block2 or MCL_Block4 or SR_Block1 or SR_Block2 or SR_Bl
 
   // Auto-fill script from resolved rule if textarea is empty
   useEffect(() => {
-    if (normFamily === 'SCRIPT_CONDITION' && resolvedRule?.scriptContent && !scriptText.trim()) {
-      setScriptText(resolvedRule.scriptContent)
+    if (normFamily === 'SCRIPT_CONDITION' && resolvedRule?.scriptContent) {
+      const content = resolvedRule.scriptContent
+      setScriptText((prev) => (prev.trim() ? prev : content))
     }
   }, [normFamily, resolvedRule?.scriptContent])
 

@@ -1325,7 +1325,11 @@ public sealed partial class OverkillQueryEngineService(
             config.UpdatedAtUtc = DateTimeOffset.UtcNow;
 
             await db.SaveChangesAsync(cancellationToken);
-            AutoVerifyStore.InvalidateProductCaches();
+            // A run that found nothing new changed no product or defect, so the cached dashboard and filter data are still correct.
+            if (scannedProducts.Count > 0 || allExtractedDefects.Count > 0)
+            {
+                AutoVerifyStore.InvalidateProductCaches();
+            }
 
             logger.LogInformation("Overkill pipeline '{PipelineName}' ({ConfigId}) executed successfully in {Latency}ms: {Products} products, {Defects} defects, {Overkill} overkill suspects",
                 config.Name, config.Id, latency, scannedProducts.Count, allExtractedDefects.Count, overkillCandidatesCount);

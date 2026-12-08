@@ -446,6 +446,9 @@ export function Pagination({
   )
 }
 
+const openModalStack: symbol[] = []
+let savedBodyOverflow: string | null = null
+
 export function Modal({
   title,
   description,
@@ -464,16 +467,24 @@ export function Modal({
   const dialogRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const onCloseRef = useRef(onClose)
-  onCloseRef.current = onClose
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
 
   useEffect(() => {
     if (!open) return
+    const modalId = Symbol('modal')
+    openModalStack.push(modalId)
+
     const previous = document.activeElement as HTMLElement | null
     const node = dialogRef.current
 
-    // Lock background scroll when modal is open
-    const originalOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    // Lock background scroll only when the bottom-most modal opens
+    if (openModalStack.length === 1) {
+      savedBodyOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+    }
 
     // Only focus the first focusable element when opening if focus is currently outside dialog
     if (node && (!document.activeElement || !node.contains(document.activeElement))) {
@@ -482,7 +493,12 @@ export function Modal({
     }
 
     function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') onCloseRef.current()
+      if (openModalStack[openModalStack.length - 1] !== modalId) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onCloseRef.current()
+        return
+      }
       if (event.key !== 'Tab' || !node) return
       const items = [...node.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(
         (el) => !el.hasAttribute('disabled'),
@@ -501,7 +517,12 @@ export function Modal({
 
     window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = originalOverflow
+      const idx = openModalStack.lastIndexOf(modalId)
+      if (idx !== -1) openModalStack.splice(idx, 1)
+      if (openModalStack.length === 0) {
+        document.body.style.overflow = savedBodyOverflow ?? ''
+        savedBodyOverflow = null
+      }
       window.removeEventListener('keydown', onKey)
       previous?.focus()
     }
@@ -753,15 +774,18 @@ export function ImageViewer({
     }
   }
 
-  // Keyboard escape to exit fullscreen
+  // Keyboard escape to exit fullscreen (capture phase so Esc exits fullscreen before closing parent modal)
   useEffect(() => {
+    if (!isFullscreen) return
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && isFullscreen) {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopImmediatePropagation()
         setIsFullscreen(false)
       }
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
   }, [isFullscreen])
 
   if (!src) {
@@ -823,6 +847,7 @@ export function ImageViewer({
             type="button"
             className="secondary compact text-xs font-bold"
             onClick={handleZoomIn}
+            aria-label="Zoom in"
             title="Zoom In (Scroll Up)"
             style={{ padding: '3px 9px' }}
           >
@@ -832,6 +857,7 @@ export function ImageViewer({
             type="button"
             className="secondary compact text-xs font-bold"
             onClick={handleZoomOut}
+            aria-label="Zoom out"
             title="Zoom Out (Scroll Down)"
             style={{ padding: '3px 9px' }}
           >
@@ -847,6 +873,7 @@ export function ImageViewer({
                 type="button"
                 className="compact text-xs"
                 onClick={() => handleSetScale(level)}
+                aria-pressed={isCurrent}
                 style={{
                   padding: '3px 7px',
                   fontWeight: isCurrent ? 700 : 500,
@@ -868,6 +895,7 @@ export function ImageViewer({
             type="button"
             className="ghost-button compact text-xs"
             onClick={handleReset}
+            aria-label="Reset zoom and pan to 100%"
             title="Reset Zoom & Pan (100%)"
             style={{ padding: '3px 8px', marginLeft: '4px' }}
           >
@@ -883,6 +911,7 @@ export function ImageViewer({
             type="button"
             className="compact text-xs"
             onClick={() => setCrispMode((prev) => !prev)}
+            aria-pressed={crispMode}
             style={{
               padding: '3px 8px',
               marginLeft: '8px',
@@ -905,6 +934,7 @@ export function ImageViewer({
             type="button"
             className="ghost-button compact text-xs font-semibold"
             onClick={() => setIsFullscreen((prev) => !prev)}
+            aria-pressed={isFullscreen}
             title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'Expand to Fullscreen for micro inspection'}
             style={{ padding: '4px 10px', background: isFullscreen ? '#334155' : undefined }}
           >
@@ -1102,40 +1132,38 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
   const [vpImages, setVpImages] = useState<Record<string, string>>(() => ({
     '0': defect.imageUrl || (defect.imageUri ? imageCrawlerApi.previewUrl(defect.id, false, '0') : ''),
   }))
+  const vpImagesRef = useRef(vpImages)
+  useEffect(() => {
+    vpImagesRef.current = vpImages
+  })
   const [loadingVp, setLoadingVp] = useState<string | null>(null)
   const [crawling, setCrawling] = useState(false)
   // What the last action reported; ok drives the colour, so the text needs no ✓ / ✗ prefix.
   const [crawlNotice, setCrawlNotice] = useState<{ ok: boolean; text: string } | null>(null)
   const [imageZoomed, setImageZoomed] = useState(false)
 
-  // The enlarged image covers the whole page: Escape closes it, as it does every other dialog in the app.
+  // The enlarged image covers the whole page: capture-phase Escape closes it without closing a parent Modal.
   useEffect(() => {
     if (!imageZoomed) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setImageZoomed(false)
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        setImageZoomed(false)
+      }
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [imageZoomed])
 
   const currentImgSrc = vpImages[selectedVp] || ''
 
-  useEffect(() => {
-    if (initialVp && initialVp !== '0' && !vpImages[initialVp]) {
-      if (initialVp === 'original') {
-        void handleSelectOriginalVp()
-      } else {
-        void handleSelectVp(initialVp)
-      }
-    }
-  }, [initialVp, originalVp])
-
-  async function handleSelectVp(vp: string) {
+  const handleSelectVp = useCallback(async (vp: string) => {
     setSelectedVp(vp)
     setCrawlNotice(null)
 
     // VP0 is default; if already cached or has URL, don't re-crawl unless empty
-    if (vpImages[vp]) {
+    if (vpImagesRef.current[vp]) {
       return
     }
 
@@ -1155,12 +1183,12 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
     } finally {
       setLoadingVp(null)
     }
-  }
+  }, [defect.id])
 
-  async function handleSelectOriginalVp() {
+  const handleSelectOriginalVp = useCallback(async () => {
     setSelectedVp('original')
     setCrawlNotice(null)
-    if (vpImages.original) return
+    if (vpImagesRef.current.original) return
     setLoadingVp('original')
     try {
       const res = await imageCrawlerApi.crawlDefect({ defectId: defect.id, customVp: 'original', forceRefresh: false })
@@ -1175,7 +1203,17 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
     } finally {
       setLoadingVp(null)
     }
-  }
+  }, [defect.id])
+
+  useEffect(() => {
+    if (initialVp && initialVp !== '0' && !vpImagesRef.current[initialVp]) {
+      if (initialVp === 'original') {
+        void handleSelectOriginalVp()
+      } else {
+        void handleSelectVp(initialVp)
+      }
+    }
+  }, [initialVp, handleSelectOriginalVp, handleSelectVp])
 
   async function handleForceRefreshVp() {
     setCrawling(true)
@@ -1662,8 +1700,8 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
               <table className="mini-preview-table w-full" style={{ color: '#f1f5f9' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid #334155' }}>
-                    <th style={{ color: '#94a3b8', textAlign: 'left', padding: '6px 8px' }}>Metric / Key</th>
-                    <th style={{ color: '#94a3b8', textAlign: 'left', padding: '6px 8px' }}>Value</th>
+                    <th scope="col" style={{ color: '#94a3b8', textAlign: 'left', padding: '6px 8px' }}>Metric / Key</th>
+                    <th scope="col" style={{ color: '#94a3b8', textAlign: 'left', padding: '6px 8px' }}>Value</th>
                   </tr>
                 </thead>
                 <tbody>

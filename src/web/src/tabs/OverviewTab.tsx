@@ -1,10 +1,11 @@
+import type { MainSectionId } from '../App'
 import { STATUS } from '../lib/status'
 import { useEffect, useMemo, useState } from 'react'
 import ReactECharts from '../components/ReactECharts'
 import { dashboardApi } from '../api'
 import { formatDate, formatPercent } from '../format'
-import { Button, MetricCard } from '../ui'
-import type { DashboardSectionReport, DashboardProductionReport, Notice } from '../types'
+import { Button, Icon, MetricCard } from '../ui'
+import type { DashboardSectionReport, DashboardProductionReport, Notice, TabId } from '../types'
 
 type DashboardView = 'overkill' | 'leakage'
 
@@ -193,7 +194,13 @@ function ProductionReport({ view, report }: { view: DashboardView; report: Dashb
   )
 }
 
-export function OverviewTab({ onNotice }: { onNotice: (notice: Notice) => void }) {
+export function OverviewTab({
+  onNotice,
+  onNavigateTab,
+}: {
+  onNotice: (notice: Notice) => void
+  onNavigateTab?: (section: MainSectionId, tab: TabId) => void
+}) {
   const [view, setView] = useState<DashboardView>('overkill')
   const [days, setDays] = useState(14)
   const [report, setReport] = useState<DashboardProductionReport | null>(null)
@@ -245,6 +252,37 @@ export function OverviewTab({ onNotice }: { onNotice: (notice: Notice) => void }
         </label>
       </section>
 
+      {!loading && !loadError && report && report.leakage.anomalyItems > 0 ? (
+        <div className="dashboard-leakage-alert" role="alert">
+          <div className="dashboard-leakage-alert-body">
+            <strong>
+              <Icon name="warning" className="icon inline-icon" />
+              Leakage Escape Alert: {report.leakage.anomalyItems.toLocaleString()} confirmed escape finding(s)
+            </strong>
+            <span>
+              {formatPercent(report.leakage.anomalyRate)} escape rate across {report.leakage.evaluatedItems.toLocaleString()} evaluated records in the last {days} days.
+            </span>
+          </div>
+          <div className="actions">
+            {view !== 'leakage' ? (
+              <Button variant="secondary" size="sm" onClick={() => setView('leakage')}>
+                View Leakage Report
+              </Button>
+            ) : null}
+            {onNavigateTab ? (
+              <Button
+                variant="danger"
+                size="sm"
+                className="danger-solid"
+                onClick={() => onNavigateTab('operations', 'leakage-ops')}
+              >
+                Open Leakage Triage →
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       <div className="dashboard-horizontal-tabs" role="tablist" aria-label="Dashboard report type">
         <button
           type="button"
@@ -254,7 +292,11 @@ export function OverviewTab({ onNotice }: { onNotice: (notice: Notice) => void }
           onClick={() => setView('overkill')}
         >
           <span>Overkill</span>
-          <small>{report ? `${report.overkill.anomalyItems.toLocaleString()} findings` : 'Production report'}</small>
+          <small>
+            {report
+              ? `${report.overkill.anomalyItems.toLocaleString()} findings · ${formatPercent(report.overkill.anomalyRate)}`
+              : 'Production report'}
+          </small>
         </button>
         <button
           type="button"
@@ -264,7 +306,11 @@ export function OverviewTab({ onNotice }: { onNotice: (notice: Notice) => void }
           onClick={() => setView('leakage')}
         >
           <span>Leakage</span>
-          <small>{report ? `${report.leakage.anomalyItems.toLocaleString()} findings` : 'Escape-risk report'}</small>
+          <small>
+            {report
+              ? `${report.leakage.anomalyItems.toLocaleString()} findings · ${formatPercent(report.leakage.anomalyRate)}`
+              : 'Escape-risk report'}
+          </small>
         </button>
       </div>
 

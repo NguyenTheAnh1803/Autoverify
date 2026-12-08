@@ -988,7 +988,7 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
       </Modal>
 
       {/* Modal: Upload JSON */}
-      <Modal title="Upload JSON payload" description="POST /storage/json" open={jsonOpen} onClose={() => setJsonOpen(false)}>
+      <Modal title="Upload JSON payload" description="Upload a JSON defect or inspection payload to object storage" open={jsonOpen} onClose={() => setJsonOpen(false)}>
         <form className="modal-form" onSubmit={(event) => void uploadJson(event)}>
           <Field label="Bucket" required>
             <input name="bucket" defaultValue={config.defaultBucket || 'payloads'} required />
@@ -1011,7 +1011,7 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
       </Modal>
 
       {/* Modal: Upload Image */}
-      <Modal title="Upload image" description="POST /storage/images" open={imageOpen} onClose={() => setImageOpen(false)}>
+      <Modal title="Upload image" description="Upload a defect image file to object storage" open={imageOpen} onClose={() => setImageOpen(false)}>
         <form className="modal-form" onSubmit={(event) => void uploadImage(event)}>
           <Field label="Bucket">
             <input name="bucket" defaultValue="images" />

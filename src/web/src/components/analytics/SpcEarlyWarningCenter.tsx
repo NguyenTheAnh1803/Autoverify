@@ -2,13 +2,14 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { productionFeatureApi } from '../../api'
 import { formatDateTime } from '../../format'
 import { Button, Icon } from '../../ui'
-import type { Notice, SpcEarlyWarningDashboardResponse } from '../../types'
+import type { Notice, ProductHandoff, SpcEarlyWarningDashboardResponse } from '../../types'
 
 export type SpcEarlyWarningCenterProps = {
   onNotice?: (notice: Notice) => void
+  handoff?: ProductHandoff | null
 }
 
-export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ onNotice }) => {
+export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ onNotice, handoff }) => {
   const [data, setData] = useState<SpcEarlyWarningDashboardResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [activeTab, setActiveTab] = useState<'alerts' | 'benchmarks'>('alerts')
@@ -17,6 +18,17 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
   const [selectedMachine, setSelectedMachine] = useState<string>('All')
   const [selectedLine, setSelectedLine] = useState<string>('All')
   const [lookbackCount, setLookbackCount] = useState<number>(400)
+
+  const hasHandoff = Boolean(handoff)
+  const handoffMachine = handoff?.machineCode
+  const handoffLine = handoff?.lineCode
+  const handoffRequestedAt = handoff?.requestedAt
+
+  useEffect(() => {
+    if (!hasHandoff) return
+    setSelectedMachine(handoffMachine || 'All')
+    setSelectedLine(handoffLine || 'All')
+  }, [hasHandoff, handoffMachine, handoffLine, handoffRequestedAt])
 
   const loadEarlyWarnings = useCallback(async () => {
     setLoading(true)
@@ -43,8 +55,18 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
   const alerts = data?.alerts ?? []
   const benchmarks = data?.benchmarks ?? []
   const criticalCount = data?.criticalCount ?? 0
-  const distinctMachines = Array.from(new Set(benchmarks.map((b) => b.machineCode).filter(Boolean))) as string[]
-  const distinctLines = Array.from(new Set(benchmarks.map((b) => b.lineCode).filter(Boolean))) as string[]
+  const distinctMachines = Array.from(
+    new Set([
+      ...benchmarks.map((b) => b.machineCode).filter((v): v is string => Boolean(v)),
+      ...(selectedMachine !== 'All' ? [selectedMachine] : []),
+    ]),
+  )
+  const distinctLines = Array.from(
+    new Set([
+      ...benchmarks.map((b) => b.lineCode).filter((v): v is string => Boolean(v)),
+      ...(selectedLine !== 'All' ? [selectedLine] : []),
+    ]),
+  )
   const warningCount = data?.warningCount ?? 0
 
   const overallHealth = criticalCount > 0
@@ -77,7 +99,7 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
             Early Warning Center & Process Capability Benchmarks
           </h3>
           <p className="text-xs text-muted" style={{ margin: 0, maxWidth: '640px' }}>
-            Giám sát xu hướng trôi dạt (Drift) đặc tính quang học thời gian thực qua 8 Nelson Rules, phát hiện suy giảm đèn chiếu / hao mòn đồ gá trước khi phát sinh lỗi Overkill.
+            Real-time optical feature drift monitoring using 8 Nelson Rules to detect lighting degradation or fixture wear before Overkill rises.
           </p>
         </div>
 
@@ -107,9 +129,9 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
             size="sm"
             onClick={() => void loadEarlyWarnings()}
             loading={loading}
-            title="Làm mới cảnh báo ngay"
+            title="Refresh early warnings now"
           >
-            <Icon name="refresh" className="icon inline-icon" /> Làm mới
+            <Icon name="refresh" className="icon inline-icon" /> Refresh
           </Button>
         </div>
       </div>
@@ -128,7 +150,7 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
           <div className="text-2xl font-bold" style={{ color: 'var(--status-ng)', marginTop: '2px' }}>
             {criticalCount}
           </div>
-          <small className="text-xs text-muted">Điểm đo đột biến bất thường</small>
+          <small className="text-xs text-muted">Sudden out-of-control spikes</small>
         </div>
 
         <div style={{ background: 'var(--amber-50)', border: '1px solid var(--amber-200)', padding: '12px', borderRadius: '8px' }}>
@@ -136,7 +158,7 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
           <div className="text-2xl font-bold" style={{ color: 'var(--amber-700)', marginTop: '2px' }}>
             {warningCount}
           </div>
-          <small className="text-xs text-muted">Trôi 9 mẫu hoặc trượt 6 mẫu</small>
+          <small className="text-xs text-muted">9-sample shift or 6-sample trend</small>
         </div>
 
         <div style={{ background: 'var(--slate-50)', border: '1px solid var(--slate-200)', padding: '12px', borderRadius: '8px' }}>
@@ -144,7 +166,7 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
           <div className="text-2xl font-bold text-strong" style={{ marginTop: '2px' }}>
             {data?.totalEvaluatedRecords ?? 0}
           </div>
-          <small className="text-xs text-muted">Dữ liệu quan sát gần nhất</small>
+          <small className="text-xs text-muted">Most recent observed records</small>
         </div>
 
         <div style={{ background: 'var(--blue-50)', border: '1px solid var(--blue-200)', padding: '12px', borderRadius: '8px' }}>
@@ -152,7 +174,7 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
           <div className="text-2xl font-bold" style={{ color: 'var(--blue-700)', marginTop: '2px' }}>
             {benchmarks.length}
           </div>
-          <small className="text-xs text-muted">Cụm đặc trưng máy & chuyền</small>
+          <small className="text-xs text-muted">Machine & line feature groups</small>
         </div>
       </div>
 
@@ -165,35 +187,39 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
           marginTop: '10px',
         }}
       >
-        <div className="hstack gap-xs">
+        <div className="hstack gap-xs" role="tablist" aria-label="SPC views">
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'alerts'}
             className={`ghost-button compact ${activeTab === 'alerts' ? 'active' : ''}`}
             style={{ fontWeight: activeTab === 'alerts' ? 600 : 400 }}
             onClick={() => setActiveTab('alerts')}
           >
-            <Icon name="warning" className="icon inline-icon" /> Cảnh Báo Sớm ({alerts.length})
+            <Icon name="warning" className="icon inline-icon" /> Early Warnings ({alerts.length})
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'benchmarks'}
             className={`ghost-button compact ${activeTab === 'benchmarks' ? 'active' : ''}`}
             style={{ fontWeight: activeTab === 'benchmarks' ? 600 : 400 }}
             onClick={() => setActiveTab('benchmarks')}
           >
-            <Icon name="target" className="icon inline-icon" /> Năng Lực Quá Trình Cpk ({benchmarks.length})
+            <Icon name="target" className="icon inline-icon" /> Process Capability Cpk ({benchmarks.length})
           </button>
         </div>
 
         <div className="hstack gap-sm flex-wrap" style={{ alignItems: 'center' }}>
           {distinctMachines.length > 0 && (
             <div className="hstack gap-xs" style={{ alignItems: 'center' }}>
-              <span className="text-xs text-muted">Máy:</span>
+              <span className="text-xs text-muted">Machine:</span>
               <select
                 value={selectedMachine}
                 onChange={(e) => setSelectedMachine(e.target.value)}
                 style={{ fontSize: '12px', padding: '3px 8px' }}
               >
-                <option value="All">Tất cả máy</option>
+                <option value="All">All machines</option>
                 {distinctMachines.map((m) => (
                   <option key={m} value={m}>{m}</option>
                 ))}
@@ -202,13 +228,13 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
           )}
           {distinctLines.length > 0 && (
             <div className="hstack gap-xs" style={{ alignItems: 'center' }}>
-              <span className="text-xs text-muted">Chuyền:</span>
+              <span className="text-xs text-muted">Line:</span>
               <select
                 value={selectedLine}
                 onChange={(e) => setSelectedLine(e.target.value)}
                 style={{ fontSize: '12px', padding: '3px 8px' }}
               >
-                <option value="All">Tất cả chuyền</option>
+                <option value="All">All lines</option>
                 {distinctLines.map((l) => (
                   <option key={l} value={l}>{l}</option>
                 ))}
@@ -216,20 +242,20 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
             </div>
           )}
           <div className="hstack gap-xs" style={{ alignItems: 'center' }}>
-            <span className="text-xs text-muted">Cỡ mẫu:</span>
+            <span className="text-xs text-muted">Sample size:</span>
             <select
               value={lookbackCount}
               onChange={(e) => setLookbackCount(parseInt(e.target.value, 10) || 400)}
               style={{ fontSize: '12px', padding: '3px 8px' }}
             >
-              <option value={100}>100 mẫu</option>
-              <option value={200}>200 mẫu</option>
-              <option value={400}>400 mẫu</option>
-              <option value={800}>800 mẫu</option>
+              <option value={100}>100 samples</option>
+              <option value={200}>200 samples</option>
+              <option value={400}>400 samples</option>
+              <option value={800}>800 samples</option>
             </select>
           </div>
           <span className="text-xs text-muted font-mono">
-            Đánh giá lúc: {formatDateTime(data?.evaluatedAtUtc)}
+            Evaluated: {formatDateTime(data?.evaluatedAtUtc)}
           </span>
         </div>
       </div>
@@ -239,10 +265,9 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
         <div className="vstack gap-md">
           {alerts.length === 0 ? (
             <div className="text-center text-muted" style={{ padding: '36px', background: 'var(--slate-50)', borderRadius: '8px' }}>
-              <span style={{ fontSize: '24px', display: 'block', marginBottom: '6px' }}>🛡️</span>
-              <strong className="text-ok">Tất cả thông số đo quang học đang ổn định hoàn hảo.</strong>
+              <strong className="text-ok">All optical measurement features are operating in-control.</strong>
               <p className="text-xs text-muted" style={{ margin: '4px 0 0 0' }}>
-                Không phát hiện vi phạm Nelson Rules (Rules 1-8) hay hiện tượng trôi dạt thông số nào trong {data?.totalEvaluatedRecords ?? 0} mẫu quan sát gần nhất.
+                No Nelson Rules (Rules 1–8) violations or process drift detected across the latest {data?.totalEvaluatedRecords ?? 0} evaluated samples.
               </p>
             </div>
           ) : (
@@ -287,21 +312,21 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
                       </div>
 
                       <div className="hstack gap-md text-xs">
-                        <span>Trung tâm (CL): <b className="font-mono">{alert.centerLine}</b></span>
+                        <span>Center Line (CL): <b className="font-mono">{alert.centerLine}</b></span>
                         <span style={{ color: isCrit ? 'var(--status-ng)' : 'var(--amber-800)' }}>
-                          Hiện tại: <b className="font-mono text-sm">{alert.currentValue}</b>
+                          Current: <b className="font-mono text-sm">{alert.currentValue}</b>
                         </span>
-                        <span>Độ lệch (σ): <b className="font-mono">{alert.sigma}</b></span>
+                        <span>Std Dev (σ): <b className="font-mono">{alert.sigma}</b></span>
                       </div>
                     </div>
 
                     <div className="vstack gap-xs" style={{ background: '#fff', padding: '10px 12px', borderRadius: '6px', border: '1px solid rgba(0,0,0,0.06)' }}>
                       <div className="text-xs" style={{ lineHeight: 1.4 }}>
-                        <span className="text-muted font-semibold">Chẩn đoán nguyên nhân: </span>
+                        <span className="text-muted font-semibold">Root Cause Hypothesis: </span>
                         <span>{alert.rootCauseHypothesis}</span>
                       </div>
                       <div className="text-xs" style={{ lineHeight: 1.4, color: 'var(--blue-800)' }}>
-                        <span className="font-semibold">Khuyến nghị xử lý: </span>
+                        <span className="font-semibold">Recommended Action: </span>
                         <strong>{alert.recommendedAction}</strong>
                       </div>
                     </div>
@@ -319,22 +344,22 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
           <table className="analytics-data-table" role="table">
             <thead>
               <tr>
-                <th>Line & Máy</th>
-                <th>Đặc trưng đo lường</th>
-                <th>Cỡ mẫu</th>
-                <th>Trung bình (Mean)</th>
-                <th>Độ lệch (σ)</th>
-                <th>Cp</th>
-                <th>Cpk</th>
-                <th>Đánh giá Năng lực</th>
-                <th>Hiện trạng Trôi dạt</th>
+                <th scope="col">Machine & Line</th>
+                <th scope="col">Measured Feature</th>
+                <th scope="col">Samples</th>
+                <th scope="col">Mean</th>
+                <th scope="col">Std Dev (σ)</th>
+                <th scope="col">Cp</th>
+                <th scope="col">Cpk</th>
+                <th scope="col">Capability Rating</th>
+                <th scope="col">Drift Status</th>
               </tr>
             </thead>
             <tbody>
               {benchmarks.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="text-center text-muted" style={{ padding: '24px' }}>
-                    Chưa có đủ mẫu số liệu đặc trưng để tính toán năng lực quá trình.
+                    Not enough feature samples yet to calculate process capability.
                   </td>
                 </tr>
               ) : (
@@ -364,20 +389,20 @@ export const SpcEarlyWarningCenter: React.FC<SpcEarlyWarningCenterProps> = ({ on
                             color: isWorldClass ? 'var(--status-ok-text)' : isAdequate ? 'var(--blue-800)' : isRisky ? 'var(--amber-800)' : 'var(--status-ng-text)',
                           }}
                         >
-                          {isWorldClass && '🌟 Đẳng cấp (Cpk ≥ 1.67)'}
-                          {isAdequate && '✓ Đạt chuẩn (1.33 - 1.67)'}
-                          {isRisky && '⚠️ Có rủi ro (1.0 - 1.33)'}
-                          {b.capabilityStatus === 'Incapable' && '❌ Không đạt (< 1.0)'}
+                          {isWorldClass && 'World Class (Cpk ≥ 1.67)'}
+                          {isAdequate && 'Capable (1.33–1.67)'}
+                          {isRisky && 'Marginal (1.0–1.33)'}
+                          {b.capabilityStatus === 'Incapable' && 'Incapable (< 1.0)'}
                         </span>
                       </td>
                       <td>
                         {b.hasActiveDrift ? (
                           <span className="tag-badge text-xs" style={{ background: 'var(--amber-100)', color: 'var(--amber-800)' }}>
-                            ⚠️ Đang trôi ({b.totalViolations} lỗi)
+                            Drifting ({b.totalViolations} alerts)
                           </span>
                         ) : (
                           <span className="tag-badge text-xs" style={{ background: 'var(--status-ok-bg)', color: 'var(--status-ok-text)' }}>
-                            ✓ Ổn định
+                            In-Control
                           </span>
                         )}
                       </td>

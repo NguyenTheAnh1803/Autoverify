@@ -272,7 +272,7 @@ export function SourcesTab({ onNotice }: { onNotice: (notice: Notice) => void })
       </form>
 
       <DataTable
-        eyebrow="GET /database-connections"
+        eyebrow="REGISTERED CONNECTIONS"
         title="Database Connections (Machine / Line mapping)"
         columns={['Name', 'Model', 'Machine', 'Line', 'Engine', 'Database / Host', 'PC Image API', 'Health', 'Secret', 'Updated', '']}
         status={connectionsLoad.status}
@@ -321,7 +321,7 @@ export function SourcesTab({ onNotice }: { onNotice: (notice: Notice) => void })
       />
       <Pagination page={page} totalPages={totalPages} totalCount={totalCount} onPage={(next) => void loadConnections(next)} />
 
-      <Modal title="Create data source" description="POST /data-sources" open={sourceOpen} onClose={() => setSourceOpen(false)}>
+      <Modal title="Create data source" description="Register an external API or file data source for verification" open={sourceOpen} onClose={() => setSourceOpen(false)}>
         <form className="modal-form" onSubmit={(event) => void createSource(event)}>
           <div className="query-form-grid">
             <Field label="Name" required>
@@ -362,7 +362,7 @@ export function SourcesTab({ onNotice }: { onNotice: (notice: Notice) => void })
 
       <Modal
         title={editing ? 'Edit connection' : 'Create connection'}
-        description={editing ? 'PUT /database-connections/{id}' : 'POST /database-connections'}
+        description={editing ? 'Update MariaDB/SQL connection credentials and line mapping' : 'Register a new database connection for a production line'}
         open={connectionOpen}
         onClose={() => setConnectionOpen(false)}
         wide

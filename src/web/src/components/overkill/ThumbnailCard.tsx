@@ -5,7 +5,7 @@ import { statusSolid, type StatusName } from '../../lib/status'
 import { LazyImage } from '../LazyImage'
 import { Icon, StatusPill } from '../../ui'
 import type { AnomalyThumbnailItem, Notice } from '../../types'
-import { defaultVpOf, originalVpOf, recrawlCardVp, selectCardVp, useVpEntry, vpKey } from './vpImageStore'
+import { DEFAULT_VP, originalVpOf, recrawlCardVp, selectCardVp, useVpEntry, vpKey } from './vpImageStore'
 
 /**
  * One defect image in the Overkill gallery. Its camera-angle state lives in the VP store under this card's key,
@@ -48,7 +48,7 @@ export const ThumbnailCard = memo(function ThumbnailCard({
     : 'CLEAN OK'
 
   const originalVp = originalVpOf(item)
-  const activeVp = vpState.selected || defaultVpOf(item)
+  const activeVp = vpState.selected || DEFAULT_VP
   const activeImgSrc = vpState.images[activeVp] ||
     vpState.images[activeVp === originalVp ? 'original' : ''] ||
     (activeVp === '0'

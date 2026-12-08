@@ -122,7 +122,7 @@ export function ScansTab({ onNotice }: { onNotice: (notice: Notice) => void }) {
       />
       <Pagination page={page} totalPages={totalPages} totalCount={totalCount} onPage={(next) => void load(next)} />
 
-      <Modal title="Start verification scan" description="POST /scan-executions" open={runOpen} onClose={() => setRunOpen(false)}>
+      <Modal title="Start verification scan" description="Trigger a verification scan against a saved scan list" open={runOpen} onClose={() => setRunOpen(false)}>
         <form className="modal-form" onSubmit={(event) => void startScan(event)}>
           <Field label="Scan list" required>
             <select name="scanListId" defaultValue={lists[0]?.id ?? ''} required>
@@ -158,7 +158,7 @@ export function ScansTab({ onNotice }: { onNotice: (notice: Notice) => void }) {
 
       <Modal
         title={selected ? `Results · ${selected.name}` : 'Results'}
-        description="GET /scan-executions/{id}/results"
+        description="Detailed verification outcomes for this scan execution"
         open={resultsOpen}
         onClose={() => setResultsOpen(false)}
         wide

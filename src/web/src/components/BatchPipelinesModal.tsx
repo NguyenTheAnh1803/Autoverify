@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { imageCrawlerApi, overkillPipelineApi, storageApi } from '../api'
+import { useConfirm } from '../confirm'
 import { Field, Icon, Modal } from '../ui'
 import type {
   BatchGeneratePipelinesForConnectionsRequest,
@@ -119,6 +120,8 @@ export const BatchPipelinesModal: React.FC<BatchPipelinesModalProps> = ({
   onCompleted,
   connections,
 }) => {
+  const confirm = useConfirm()
+
   // 1. Comprehensive Product Table Configuration
   const [productTableName, setProductTableName] = useState('Product')
   const [idColumnName, setIdColumnName] = useState('ID')
@@ -138,14 +141,12 @@ export const BatchPipelinesModal: React.FC<BatchPipelinesModalProps> = ({
   const [defectTablesText, setDefectTablesText] = useState('mcl_defect\naoi_defect\nspi_defect')
 
   // 3. PC Image Crawler API Configuration (Individual per PC / Machine)
-  const [imageCrawlerApiUrl, setImageCrawlerApiUrl] = useState('http://10.121.45.43:336/api/image/get')
+  const [imageCrawlerApiUrl, setImageCrawlerApiUrl] = useState('')
   const [imageCrawlerVpMode, setImageCrawlerVpMode] = useState<string>('all')
   const [autoCrawlImages, setAutoCrawlImages] = useState(true)
   const [testMode, setTestMode] = useState<'defectId' | 'rawPath'>('defectId')
   const [testDefectId, setTestDefectId] = useState('')
-  const [testRawPath, setTestRawPath] = useState(
-    '2026/07/25/CP-AOI #301-A/P1EF650120BA27311SDA/VP02/P1EF650120BA27311SDA_164426_A_2/VP02_P1EF650120BA27311SDA_164426_A_2_2183_.jpg'
-  )
+  const [testRawPath, setTestRawPath] = useState('')
   const [testRawVp, setTestRawVp] = useState('2')
   const [testPayloadPreview, setTestPayloadPreview] = useState<any>(null)
   const [sampleDefects, setSampleDefects] = useState<SampleDefectForTestDto[]>([])
@@ -168,9 +169,9 @@ export const BatchPipelinesModal: React.FC<BatchPipelinesModalProps> = ({
   const [includeOkProducts, setIncludeOkProducts] = useState(true)
   const [offloadDefectsToSeaweedFs, setOffloadDefectsToSeaweedFs] = useState(true)
 
-  // Selection filter: all or selected
-  const [selectAll, setSelectAll] = useState(true)
-  const [selectedConnectionIds] = useState<string[]>([])
+  // Selection filter: opt-in per connection (or explicit Select All) to avoid accidental bulk blasts
+  const [selectAll, setSelectAll] = useState(false)
+  const [selectedConnectionIds, setSelectedConnectionIds] = useState<string[]>([])
 
   // Submitting state
   const [submitting, setSubmitting] = useState(false)
@@ -413,6 +414,13 @@ export const BatchPipelinesModal: React.FC<BatchPipelinesModalProps> = ({
       return
     }
 
+    const approved = await confirm({
+      title: `Configure pipelines for ${targetConnections.length} line(s)?`,
+      message: `This will create or overwrite automated Overkill pipelines across ${targetConnections.length} connection(s) using product table "${productTableName.trim() || 'Product'}" and ${parsedDefectTables.length} defect table(s).`,
+      confirmLabel: `Apply to ${targetConnections.length} Line(s)`,
+    })
+    if (!approved) return
+
     setSubmitting(true)
     setResultSummary(null)
     try {
@@ -461,9 +469,9 @@ export const BatchPipelinesModal: React.FC<BatchPipelinesModalProps> = ({
       wide
     >
       <div className="vstack gap-xl">
-        {/* 1. Connection Target Banner */}
+        {/* 1. Connection Target Selector (Opt-in) */}
         <div
-          className="hstack text-sm justify-between"
+          className="vstack gap-sm text-sm"
           style={{
             background: 'var(--status-info-bg)',
             border: '1px solid var(--status-info-border)',
@@ -472,18 +480,55 @@ export const BatchPipelinesModal: React.FC<BatchPipelinesModalProps> = ({
             color: 'var(--blue-700)',
           }}
         >
-          <div>
-            <strong>Target Lines & Connections:</strong> Generating Overkill background pipelines for{' '}
-            <strong className="text-info">{targetConnections.length}</strong> / <strong>{connections.length}</strong> registered connections.
+          <div className="hstack justify-between flex-wrap gap-sm">
+            <div>
+              <strong>Target Lines &amp; Connections:</strong>{' '}
+              <strong className="text-info">{targetConnections.length}</strong> / <strong>{connections.length}</strong> selected
+            </div>
+            <div className="hstack gap-md">
+              <label className="gap-sm text-xs" style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={selectAll}
+                  onChange={(e) => setSelectAll(e.target.checked)}
+                />
+                <span>Select All ({connections.length} Connections)</span>
+              </label>
+              {!selectAll && selectedConnectionIds.length > 0 ? (
+                <button
+                  type="button"
+                  className="ghost-button compact"
+                  onClick={() => setSelectedConnectionIds([])}
+                >
+                  Clear
+                </button>
+              ) : null}
+            </div>
           </div>
-          <label className="gap-sm text-xs" style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={selectAll}
-              onChange={(e) => setSelectAll(e.target.checked)}
-            />
-            <span>All {connections.length} Connections</span>
-          </label>
+
+          {!selectAll && connections.length > 0 ? (
+            <div className="connection-picker-grid">
+              {connections.map((conn) => {
+                const checked = selectedConnectionIds.includes(conn.id)
+                return (
+                  <label key={conn.id} className="check-row text-xs">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={(e) => {
+                        setSelectedConnectionIds((prev) =>
+                          e.target.checked ? [...prev, conn.id] : prev.filter((id) => id !== conn.id),
+                        )
+                      }}
+                    />
+                    <span>
+                      <strong>{conn.lineCode || conn.name}</strong> ({conn.machineCode || conn.host})
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+          ) : null}
         </div>
 
         {/* ========================================================================= */}
@@ -814,14 +859,14 @@ export const BatchPipelinesModal: React.FC<BatchPipelinesModalProps> = ({
                 <table className="analytics-data-table m-0" role="table" >
                   <thead>
                     <tr>
-                      <th style={{ width: '40px' }}>#</th>
-                      <th>Table Name</th>
-                      <th>Display Label</th>
-                      <th>FK Column</th>
-                      <th>Judge Col</th>
-                      <th>Defect Name Col</th>
-                      <th>Feature Col</th>
-                      <th>Image Path Col</th>
+                      <th scope="col" style={{ width: '40px' }}>#</th>
+                      <th scope="col">Table Name</th>
+                      <th scope="col">Display Label</th>
+                      <th scope="col">FK Column</th>
+                      <th scope="col">Judge Col</th>
+                      <th scope="col">Defect Name Col</th>
+                      <th scope="col">Feature Col</th>
+                      <th scope="col">Image Path Col</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -911,7 +956,7 @@ export const BatchPipelinesModal: React.FC<BatchPipelinesModalProps> = ({
                 className="font-mono text-xs"
                 value={imageCrawlerApiUrl}
                 onChange={(e) => setImageCrawlerApiUrl(e.target.value)}
-                placeholder="http://10.121.45.43:336/api/image/get"
+                placeholder="e.g. http://{host}:336/api/image/get"
               />
             </Field>
 
@@ -961,7 +1006,7 @@ export const BatchPipelinesModal: React.FC<BatchPipelinesModalProps> = ({
               <div>
                 <strong className="text-info text-sm"><Icon name="flask" className="icon inline-icon" />Image Crawl Test Tool (Verify Image Retrieval)</strong>
                 <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                  Send AnywherePix payload to API <code>{imageCrawlerApiUrl || 'http://10.121.45.43:336/api/image/get'}</code> and preview image directly.
+                  Send AnywherePix payload to API <code>{imageCrawlerApiUrl || 'http://{host}:336/api/image/get'}</code> and preview image directly.
                 </div>
               </div>
               <div className="hstack gap-sm">
@@ -1225,7 +1270,7 @@ export const BatchPipelinesModal: React.FC<BatchPipelinesModalProps> = ({
             className="primary font-semibold"
             style={{ background: 'var(--blue-600)', padding: '8px 24px' }}
             onClick={() => void handleExecute()}
-            disabled={submitting}
+            disabled={submitting || targetConnections.length === 0}
           >
             {submitting
               ? 'Configuring Pipelines...'

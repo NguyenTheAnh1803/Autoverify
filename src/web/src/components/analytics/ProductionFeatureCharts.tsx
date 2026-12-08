@@ -3,14 +3,20 @@ import ReactECharts from '../ReactECharts'
 import { productionFeatureApi } from '../../api'
 import { formatDate, parseServerTime } from '../../format'
 import { CHART, measureLine, refLines, timeAxis, toolbox, tooltipHtml, valueAxis, zoom } from '../../lib/chartTheme'
-import type { Notice, ProductionFeatureAnalysis, ProductionFeatureJob } from '../../types'
+import type { Notice, ProductHandoff, ProductionFeatureAnalysis, ProductionFeatureJob } from '../../types'
 import { SpcCharts } from './SpcCharts'
 import { EwmaChart, CusumChart } from './TimeSeriesCharts'
 import { PcaCharts } from './PcaCharts'
 
 type Period = '1d' | '1w' | '1m' | 'custom'
 
-export function ProductionFeatureCharts({ onNotice }: { onNotice: (notice: Notice) => void }) {
+export function ProductionFeatureCharts({
+  onNotice,
+  handoff,
+}: {
+  onNotice: (notice: Notice) => void
+  handoff?: ProductHandoff | null
+}) {
   const [machineCode, setMachineCode] = useState('All')
   const [lineCode, setLineCode] = useState('All')
   const [period, setPeriod] = useState<Period>('1w')
@@ -25,6 +31,21 @@ export function ProductionFeatureCharts({ onNotice }: { onNotice: (notice: Notic
   const [analysis, setAnalysis] = useState<ProductionFeatureAnalysis | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
   const pollRef = useRef<number | null>(null)
+
+  const hasHandoff = Boolean(handoff)
+  const handoffMachine = handoff?.machineCode
+  const handoffLine = handoff?.lineCode
+  const handoffDefect = handoff?.defectName
+  const handoffJudge = handoff?.judge
+  const handoffRequestedAt = handoff?.requestedAt
+
+  useEffect(() => {
+    if (!hasHandoff) return
+    setMachineCode(handoffMachine || 'All')
+    setLineCode(handoffLine || 'All')
+    setDefectName(handoffDefect || 'All')
+    setJudge(handoffJudge || 'All')
+  }, [hasHandoff, handoffMachine, handoffLine, handoffDefect, handoffJudge, handoffRequestedAt])
 
   const stopPolling = useCallback(() => {
     if (pollRef.current) {
@@ -123,6 +144,11 @@ export function ProductionFeatureCharts({ onNotice }: { onNotice: (notice: Notic
 
   const running = job?.status === 'Queued' || job?.status === 'Running'
   const activeSeries = (job?.series ?? []).find((s) => s.featureName === selectedFeature) ?? job?.series?.[0]
+  const handoffKeyId = handoff?.keyId
+  const machineOptions = Array.from(new Set([...(job?.machines ?? []), ...(machineCode !== 'All' ? [machineCode] : [])]))
+  const lineOptions = Array.from(new Set([...(job?.lines ?? []), ...(lineCode !== 'All' ? [lineCode] : [])]))
+  const defectOptions = Array.from(new Set([...(job?.defectNames ?? []), ...(defectName !== 'All' ? [defectName] : [])]))
+  const judgeOptions = Array.from(new Set([...(job?.judges ?? []), ...(judge !== 'All' ? [judge] : [])]))
   const chartOption = useMemo(() => {
     if (!activeSeries) return null
     const points = activeSeries.points
@@ -137,6 +163,10 @@ export function ProductionFeatureCharts({ onNotice }: { onNotice: (notice: Notic
     const ucl = sigma > 0 ? mean + 3 * sigma : null
     const lcl = sigma > 0 ? mean - 3 * sigma : null
     const outside = points.filter((item) => ucl !== null && lcl !== null && (item.point.value > ucl || item.point.value < lcl))
+    const normalizedHandoffKey = handoffKeyId?.trim().toLowerCase()
+    const matchingProductPoints = normalizedHandoffKey
+      ? points.filter((item) => item.point.keyId.trim().toLowerCase() === normalizedHandoffKey)
+      : []
 
     return {
       color: [CHART.primary],
@@ -176,9 +206,27 @@ export function ProductionFeatureCharts({ onNotice }: { onNotice: (notice: Notic
           tooltip: { show: false },
           z: 5,
         },
+        ...(handoffKeyId && matchingProductPoints.length > 0
+          ? [
+              {
+                name: `Product ${handoffKeyId}`,
+                type: 'scatter',
+                data: matchingProductPoints.map((item) => [item.time, item.point.value]),
+                symbolSize: 11,
+                itemStyle: {
+                  color: '#f59e0b',
+                  borderColor: '#1e293b',
+                  borderWidth: 2,
+                  opacity: 1,
+                },
+                tooltip: { show: false },
+                z: 6,
+              },
+            ]
+          : []),
       ],
     }
-  }, [activeSeries])
+  }, [activeSeries, handoffKeyId])
 
   return (
     <section className="panel production-feature-panel">
@@ -202,28 +250,28 @@ export function ProductionFeatureCharts({ onNotice }: { onNotice: (notice: Notic
           Machine
           <select value={machineCode} onChange={(e) => setMachineCode(e.target.value)}>
             <option value="All">All</option>
-            {(job?.machines ?? []).map((item) => <option key={item} value={item}>{item}</option>)}
+            {machineOptions.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
         </label>
         <label>
           Line
           <select value={lineCode} onChange={(e) => setLineCode(e.target.value)}>
             <option value="All">All</option>
-            {(job?.lines ?? []).map((item) => <option key={item} value={item}>{item}</option>)}
+            {lineOptions.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
         </label>
         <label>
           Defect
           <select value={defectName} onChange={(e) => setDefectName(e.target.value)}>
             <option value="All">All names</option>
-            {(job?.defectNames ?? []).map((item) => <option key={item} value={item}>{item}</option>)}
+            {defectOptions.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
         </label>
         <label>
           Judge
           <select value={judge} onChange={(e) => setJudge(e.target.value)}>
             <option value="All">All</option>
-            {(job?.judges ?? []).map((item) => <option key={item} value={item}>{item}</option>)}
+            {judgeOptions.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
         </label>
         <label>

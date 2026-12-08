@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import './App.css'
 import { ApiError, authApi, setUnauthorizedHandler } from './api'
+import { SidebarApiStatus } from './components/SidebarApiStatus'
+import { SidebarNav } from './components/SidebarNav'
 import { TabPane } from './components/TabPane'
 import { ConfirmProvider } from './confirm'
 import { preloadAllTabs, preloadTab } from './tabRegistry'
@@ -13,6 +15,7 @@ export interface NavSection {
   id: MainSectionId
   label: string
   icon: string
+  subtitle: string
   description: string
   subTabs?: { id: TabId; label: string; icon: string; description: string }[]
 }
@@ -22,12 +25,14 @@ const SECTIONS: NavSection[] = [
     id: 'dashboard',
     label: 'Dashboard',
     icon: 'dashboard',
+    subtitle: 'Live KPIs & alerts',
     description: 'System overview, metrics, and trends',
   },
   {
     id: 'operations',
     label: 'Operations',
     icon: 'operations',
+    subtitle: 'Triage & verification',
     description: 'ID import, scan execution, and verification history',
     subTabs: [
       { id: 'overkill-ops', label: 'Overkill Operations', icon: 'overkill', description: 'Auto-machine, Station Judge N/NG/NA verification, scan lists' },
@@ -41,6 +46,7 @@ const SECTIONS: NavSection[] = [
     id: 'products',
     label: 'Products & Analysis',
     icon: 'analysis',
+    subtitle: 'Catalog, overkill & SPC',
     description: 'Product catalog, defects, and overkill investigation',
     subTabs: [
       { id: 'products', label: 'Products & Defects', icon: 'products', description: 'Product records, multi-table scan, and defect JSON' },
@@ -52,6 +58,7 @@ const SECTIONS: NavSection[] = [
     id: 'settings',
     label: 'Configuration & Data',
     icon: 'settings',
+    subtitle: 'Rules, sources & AI',
     description: 'Connections, queries, storage, and health audit',
     subTabs: [
       { id: 'classifier-rules', label: 'Classifier Rules & Scripts', icon: 'rules', description: 'AOI script management, batch JSON import, and interactive rule simulator' },
@@ -249,10 +256,17 @@ function Workspace({ user, onLogout }: { user: UserProfile; onLogout: () => void
     setActiveSubTab((prev) => (prev[nextSection] === nextTab ? prev : { ...prev, [nextSection]: nextTab }))
   }, [])
 
+  const [productHandoff, setProductHandoff] = useState<ProductHandoff | null>(null)
+
   const handleAnalyzeDefects = useCallback(
-    (_handoff: ProductHandoff) => navigate('products', 'feature-trends'),
+    (handoff: ProductHandoff) => {
+      setProductHandoff({ ...handoff, requestedAt: Date.now() })
+      navigate('products', 'feature-trends')
+    },
     [navigate],
   )
+
+  const clearProductHandoff = useCallback(() => setProductHandoff(null), [])
 
   // Success and info messages fade after a few seconds. An error stays until it is dismissed or replaced, so it can still be read.
   useEffect(() => {
@@ -360,35 +374,15 @@ function Workspace({ user, onLogout }: { user: UserProfile; onLogout: () => void
         </div>
 
         <div className="sidebar-section-title">MAIN NAVIGATION</div>
-        <nav className="sidebar-nav" aria-label="Primary Navigation">
-          {SECTIONS.map((sec) => (
-            <button
-              key={sec.id}
-              type="button"
-              className={`sidebar-nav-item ${section === sec.id ? 'active' : ''}`}
-              onClick={() => handleSectionChange(sec.id)}
-              onPointerEnter={() => preloadSection(sec.id)}
-              onFocus={() => preloadSection(sec.id)}
-              aria-current={section === sec.id ? 'page' : undefined}
-            >
-              <span className="sidebar-nav-icon">
-                <Icon name={sec.icon} />
-              </span>
-              <div className="sidebar-nav-text">
-                <span className="nav-title">{sec.label}</span>
-                <span className="nav-sub-count">
-                  {sec.subTabs ? `${sec.subTabs.length} features` : 'Overview'}
-                </span>
-              </div>
-            </button>
-          ))}
-        </nav>
+        <SidebarNav
+          sections={SECTIONS}
+          activeSection={section}
+          onSelectSection={handleSectionChange}
+          onPreloadSection={preloadSection}
+        />
 
         <div className="sidebar-footer">
-          <div className="sidebar-status">
-            <span className="status-dot" />
-            <span>API /api/v1 Connected</span>
-          </div>
+          <SidebarApiStatus onOpenAudit={() => navigate('settings', 'audit')} />
         </div>
       </aside>
 
@@ -454,6 +448,8 @@ function Workspace({ user, onLogout }: { user: UserProfile; onLogout: () => void
               onNotice={onNotice}
               onAnalyzeDefects={handleAnalyzeDefects}
               onNavigateTab={navigate}
+              productHandoff={id === 'feature-trends' ? productHandoff : undefined}
+              onClearHandoff={id === 'feature-trends' ? clearProductHandoff : undefined}
             />
           ))}
         </main>

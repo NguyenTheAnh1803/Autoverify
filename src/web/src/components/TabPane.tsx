@@ -28,6 +28,8 @@ type TabPaneProps = {
   onNotice: (notice: Notice) => void
   onAnalyzeDefects: (handoff: ProductHandoff) => void
   onNavigateTab: (section: MainSectionId, tab: TabId) => void
+  productHandoff?: ProductHandoff | null
+  onClearHandoff?: () => void
 }
 
 const TAB_LABELS: Record<TabId, string> = {
@@ -49,9 +51,9 @@ const TAB_LABELS: Record<TabId, string> = {
   'ai-verification': 'AI Verification',
 }
 
-function renderTab({ id, onNotice, onAnalyzeDefects, onNavigateTab }: TabPaneProps) {
+function renderTab({ id, onNotice, onAnalyzeDefects, onNavigateTab, productHandoff, onClearHandoff }: TabPaneProps) {
   switch (id) {
-    case 'overview': return <OverviewTab onNotice={onNotice} />
+    case 'overview': return <OverviewTab onNotice={onNotice} onNavigateTab={onNavigateTab} />
     case 'overkill-ops': return <OverkillOpsTab onNotice={onNotice} />
     case 'op-input': return <OpInputTab onNotice={onNotice} />
     case 'leakage-ops': return <LeakageOpsTab onNotice={onNotice} />
@@ -59,7 +61,7 @@ function renderTab({ id, onNotice, onAnalyzeDefects, onNavigateTab }: TabPanePro
     case 'history': return <HistoryTab onNotice={onNotice} />
     case 'products': return <ProductsTab onNotice={onNotice} onAnalyzeDefects={onAnalyzeDefects} />
     case 'overkill': return <OverkillTab onNotice={onNotice} onNavigateTab={onNavigateTab} />
-    case 'feature-trends': return <FeatureTrendsTab onNotice={onNotice} />
+    case 'feature-trends': return <FeatureTrendsTab onNotice={onNotice} handoff={productHandoff} onClearHandoff={onClearHandoff} />
     case 'sources': return <SourcesTab onNotice={onNotice} />
     case 'classifier-rules': return <ClassifierRulesTab onNotice={onNotice} />
     case 'queries': return <QueriesTab onNotice={onNotice} />

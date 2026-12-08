@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Field, Icon } from '../ui'
 
 export type GuardItem = {
@@ -44,10 +44,12 @@ export const VisualRuleBuilder: React.FC<VisualRuleBuilderProps> = ({ script, on
   const [conditions, setConditions] = useState<ConditionItem[]>([])
   const [combiner, setCombiner] = useState<'all' | 'any' | 'custom'>('all')
   const [customFormula, setCustomFormula] = useState<string>('')
+  const initialScriptRef = useRef(script)
 
   // Parse script to visual items on initial mount or when switching to visual mode
   useEffect(() => {
-    if (!script.trim()) {
+    const initialScript = initialScriptRef.current
+    if (!initialScript.trim()) {
       setGuards([])
       setConditions([
         { id: 'c1', name: 'Cond1', feature: 'G020_PxlArea', operator: '>', value: 90 },
@@ -59,7 +61,7 @@ export const VisualRuleBuilder: React.FC<VisualRuleBuilderProps> = ({ script, on
 
     // Try parsing existing script
     try {
-      const lines = script.split('\n').map((l) => l.trim()).filter(Boolean)
+      const lines = initialScript.split('\n').map((l) => l.trim()).filter(Boolean)
       const parsedGuards: GuardItem[] = []
       const parsedConditions: ConditionItem[] = []
       let parsedReturn = ''

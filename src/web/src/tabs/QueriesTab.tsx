@@ -652,7 +652,7 @@ export function QueriesTab({ onNotice }: { onNotice: (notice: Notice) => void })
           </section>
 
           <DataTable
-            eyebrow="GET /query-profiles"
+            eyebrow="SQL QUERY TEMPLATES"
             title="Saved query content"
             columns={['Name', 'Category', 'Machine', 'Line', 'Connection', 'Updated', '']}
             status={profilesLoad.status}
@@ -703,7 +703,7 @@ export function QueriesTab({ onNotice }: { onNotice: (notice: Notice) => void })
 
           <Modal
             title={editing ? 'Edit MariaDB query' : 'Save MariaDB query'}
-            description={editing ? 'PUT /query-profiles/{id}' : 'POST /query-profiles'}
+            description={editing ? 'Update read-only SQL query template and parameters' : 'Create a reusable read-only SQL query profile'}
             open={profileOpen}
             onClose={() => setProfileOpen(false)}
             wide
@@ -784,7 +784,7 @@ export function QueriesTab({ onNotice }: { onNotice: (notice: Notice) => void })
 
           <Modal
             title={runOpen ? `Render / test · ${runOpen.name}` : 'Render / test'}
-            description="POST /query-profiles/{id}/render · /test"
+            description="Render parameterized SQL preview and run a read-only test"
             open={Boolean(runOpen)}
             onClose={() => setRunOpen(null)}
             wide

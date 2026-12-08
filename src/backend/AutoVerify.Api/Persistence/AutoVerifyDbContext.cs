@@ -66,8 +66,7 @@ public sealed class AutoVerifyDbContext(DbContextOptions<AutoVerifyDbContext> op
         modelBuilder.Entity<ScanListItemEntity>().HasIndex(x => x.EntityId);
         modelBuilder.Entity<VerificationHistoryEntity>().HasIndex(x => x.CreatedAtUtc);
         modelBuilder.Entity<VerificationHistoryEntity>().HasIndex(x => new { x.Category, x.MachineCode, x.LineCode });
-        modelBuilder.Entity<VerificationHistoryEntity>().HasIndex(x => x.EntityId);
-        modelBuilder.Entity<OverkillPipelineConfigEntity>().HasIndex(x => new { x.Enabled, x.NextRunAtUtc });
+        modelBuilder.Entity<VerificationHistoryEntity>().HasIndex(x => x.EntityId);        modelBuilder.Entity<OverkillPipelineConfigEntity>().HasIndex(x => new { x.Enabled, x.NextRunAtUtc });
         modelBuilder.Entity<OverkillPipelineExecutionEntity>().HasIndex(x => x.ConfigId);
         modelBuilder.Entity<OverkillPipelineExecutionEntity>().HasIndex(x => x.StartedAtUtc);
 

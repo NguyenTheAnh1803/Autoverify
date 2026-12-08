@@ -490,12 +490,12 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
               <table className="analytics-data-table" role="table">
                 <thead>
                   <tr>
-                    <th>Condition</th>
-                    <th>Expression</th>
-                    <th>True</th>
-                    <th>False</th>
-                    <th>True %</th>
-                    <th>Missing</th>
+                    <th scope="col">Condition</th>
+                    <th scope="col">Expression</th>
+                    <th scope="col">True</th>
+                    <th scope="col">False</th>
+                    <th scope="col">True %</th>
+                    <th scope="col">Missing</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -538,11 +538,11 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
                 <table className="analytics-data-table" role="table">
                   <thead>
                     <tr>
-                      <th>Feature</th>
-                      <th>Expression</th>
-                      <th>Pass</th>
-                      <th>Fail</th>
-                      <th>Fail %</th>
+                      <th scope="col">Feature</th>
+                      <th scope="col">Expression</th>
+                      <th scope="col">Pass</th>
+                      <th scope="col">Fail</th>
+                      <th scope="col">Fail %</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -580,15 +580,15 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
             <table className="analytics-data-table" role="table">
               <thead>
                 <tr>
-                  <th>Row</th>
-                  <th>Result</th>
-                  <th>Guard</th>
+                  <th scope="col">Row</th>
+                  <th scope="col">Result</th>
+                  <th scope="col">Guard</th>
                   {conditionStats.map((c) => (
-                    <th key={c.conditionName} title={c.expression}>
+                    <th scope="col" key={c.conditionName} title={c.expression}>
                       {c.conditionName}
                     </th>
                   ))}
-                  <th>Actions</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
               <tbody>

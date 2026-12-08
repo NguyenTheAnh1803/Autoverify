@@ -21,16 +21,16 @@ public sealed class AutoVerifyStore(
     IAnomalyVerificationService anomalyEngine,
     IQueryEngineService queryEngine,
     IImportValidationService importEngine,
-    ILogger<AutoVerifyStore>? logger = null)
+    ILogger<AutoVerifyStore>? logger = null,
+    IServiceScopeFactory? scopeFactory = null)
 {
     private static readonly ConcurrentDictionary<string, (DateTimeOffset ExpiresAtUtc, ProductFilterOptionsDto Data)> FilterOptionsCache = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly ConcurrentDictionary<string, (DateTimeOffset ExpiresAtUtc, int Count)> ProductCountCache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly StaleCountCache ProductCounts = new(refreshAfter: TimeSpan.FromMinutes(1), discardAfter: TimeSpan.FromHours(1));
     private static readonly ConcurrentDictionary<int, (DateTimeOffset ExpiresAtUtc, DashboardProductionReportResponse Data)> DashboardReportCache = new();
 
     public static void InvalidateProductCaches()
     {
         FilterOptionsCache.Clear();
-        ProductCountCache.Clear();
         DashboardReportCache.Clear();
     }
 
@@ -1202,9 +1202,19 @@ public sealed class AutoVerifyStore(
         }
 
         // --- ULTRA-FAST RELATIONAL PATH (SQL Aggregation for millions of records in ~20ms) ---
+        var totalClock = System.Diagnostics.Stopwatch.StartNew();
+        var stepClock = System.Diagnostics.Stopwatch.StartNew();
+        var stepTimes = new List<string>();
+        void Lap(string step)
+        {
+            stepTimes.Add($"{step}={stepClock.ElapsedMilliseconds}ms");
+            stepClock.Restart();
+        }
+
         var conn = db.Database.GetDbConnection();
         var wasOpen = conn.State == System.Data.ConnectionState.Open;
         if (!wasOpen) await conn.OpenAsync();
+        Lap("openConnection");
         try
         {
             var startUtc = DateTime.SpecifyKind(startDate, DateTimeKind.Utc);
@@ -1233,6 +1243,7 @@ public sealed class AutoVerifyStore(
                 }
             }
 
+            Lap("productsPerDay");
             // 2. Defect records total count & Top 12 defects
             int totalDefects = 0;
             var overkillDefectItems = new List<DashboardDefectNameResponse>();
@@ -1276,6 +1287,7 @@ public sealed class AutoVerifyStore(
                 }
             }
 
+            Lap("defectCountAndTop12");
             // 3. Overkill history total & per day
             int overkillEvaluated = 0;
             int overkillCount = 0;
@@ -1284,9 +1296,9 @@ public sealed class AutoVerifyStore(
             {
                 cmd.CommandText = @"
                     SELECT CAST(CreatedAtUtc AS DATE) as D, COUNT(*) as Evaluated, 
-                           SUM(CASE WHEN LOWER(AnomalyStatus) = 'overkill' THEN 1 ELSE 0 END) as Anomalies 
+                           SUM(CASE WHEN AnomalyStatus = 'overkill' THEN 1 ELSE 0 END) as Anomalies
                     FROM VerificationHistory 
-                    WHERE CreatedAtUtc >= @start AND LOWER(Category) = 'overkill' AND Eligible = 1 
+                    WHERE CreatedAtUtc >= @start AND Category = 'overkill' AND Eligible = 1
                     GROUP BY CAST(CreatedAtUtc AS DATE);";
                 var p = cmd.CreateParameter();
                 p.ParameterName = "@start";
@@ -1316,6 +1328,7 @@ public sealed class AutoVerifyStore(
                 return new DashboardRateTrendResponse(date.Date, prod, dayStats.Evaluated, dayStats.Anomalies, Rate(dayStats.Anomalies, dayStats.Evaluated));
             }).ToArray();
 
+            Lap("overkillHistory");
             // 4. Overkill Last Updated
             DateTimeOffset? overkillLastUpdated = null;
             using (var cmd = conn.CreateCommand())
@@ -1324,7 +1337,7 @@ public sealed class AutoVerifyStore(
                     SELECT GREATEST(
                         COALESCE((SELECT MAX(InspectedAtUtc) FROM ProductRecords), '1970-01-01'),
                         COALESCE((SELECT MAX(CreatedAtUtc) FROM DefectRecords), '1970-01-01'),
-                        COALESCE((SELECT MAX(CreatedAtUtc) FROM VerificationHistory WHERE LOWER(Category) = 'overkill'), '1970-01-01')
+                        COALESCE((SELECT CreatedAtUtc FROM VerificationHistory WHERE Category = 'overkill' ORDER BY CreatedAtUtc DESC LIMIT 1), '1970-01-01')
                     );";
                 var res = await cmd.ExecuteScalarAsync();
                 if (res != null && res != DBNull.Value && res is DateTime dt && dt > new DateTime(1970, 1, 1))
@@ -1333,6 +1346,7 @@ public sealed class AutoVerifyStore(
                 }
             }
 
+            Lap("overkillLastUpdated");
             // 5. Leakage Queue & History
             int leakageTotal = 0;
             int leakageProcessed = 0;
@@ -1420,6 +1434,7 @@ public sealed class AutoVerifyStore(
                 return new DashboardRateTrendResponse(date.Date, sub, pr.Processed, pr.Anomalies, Rate(pr.Anomalies, pr.Processed));
             }).ToArray();
 
+            Lap("leakageQueue");
             // 6. Leakage Defects Breakdown
             var leakageDefectItems = new List<DashboardDefectNameResponse>();
             using (var cmd = conn.CreateCommand())
@@ -1427,7 +1442,7 @@ public sealed class AutoVerifyStore(
                 cmd.CommandText = @"
                     SELECT COALESCE(NULLIF(TRIM(NameDefect), ''), 'Unspecified') as Name, COUNT(*) as C 
                     FROM VerificationHistory 
-                    WHERE CreatedAtUtc >= @start AND LOWER(Category) = 'leakage' AND LOWER(AnomalyStatus) = 'leakage' 
+                    WHERE CreatedAtUtc >= @start AND Category = 'leakage' AND AnomalyStatus = 'leakage'
                           AND NameDefect IS NOT NULL AND LOWER(NameDefect) != 'none' 
                     GROUP BY Name 
                     ORDER BY C DESC, Name ASC 
@@ -1452,6 +1467,7 @@ public sealed class AutoVerifyStore(
                 }
             }
 
+            Lap("leakageDefects");
             DateTimeOffset? leakageLastUpdated = null;
             using (var cmd = conn.CreateCommand())
             {
@@ -1484,6 +1500,10 @@ public sealed class AutoVerifyStore(
                     leakageLastUpdated,
                     leakageTrend,
                     leakageDefectItems));
+
+            Lap("leakageLastUpdated");
+            logger?.LogInformation("[DashboardReport] days={Days} total={TotalMs}ms steps: {Steps}",
+                normalizedDays, totalClock.ElapsedMilliseconds, string.Join(", ", stepTimes));
 
             DashboardReportCache[normalizedDays] = (DateTimeOffset.UtcNow.AddSeconds(30), report);
             return report;
@@ -1835,48 +1855,47 @@ public sealed class AutoVerifyStore(
     public async Task<PagedResponse<ProductRecordDto>> GetProductsAsync(string? searchTerm, string? judge, string? panelId, string? machineCode, string? lineCode, int page, int pageSize, string? zone = null, string? defectName = null)
     {
         var (normalizedPage, normalizedPageSize) = NormalizePage(page, pageSize);
-        var query = db.ProductRecords.AsNoTracking().AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(searchTerm))
+        // Takes the context as a parameter so that a background count can run the same filters on its own one.
+        IQueryable<ProductRecordEntity> Filtered(AutoVerifyDbContext context)
         {
-            var term = searchTerm.Trim();
-            query = query.Where(x => x.KeyId.Contains(term) || x.PanelId.Contains(term) || x.NameDefect.Contains(term) || (x.Zone != null && x.Zone.Contains(term)) || (x.DefectName != null && x.DefectName.Contains(term)));
-        }
-        if (!string.IsNullOrWhiteSpace(judge) && judge != "All")
-        {
-            query = query.Where(x => x.Judge == judge);
-        }
-        if (!string.IsNullOrWhiteSpace(panelId))
-        {
-            query = query.Where(x => x.PanelId == panelId);
-        }
-        if (!string.IsNullOrWhiteSpace(machineCode) && machineCode != "All")
-        {
-            query = query.Where(x => x.MachineCode == machineCode);
-        }
-        if (!string.IsNullOrWhiteSpace(lineCode) && lineCode != "All")
-        {
-            query = query.Where(x => x.LineCode == lineCode);
-        }
-        if (!string.IsNullOrWhiteSpace(zone) && zone != "All") query = query.Where(x => x.Zone == zone);
-        if (!string.IsNullOrWhiteSpace(defectName) && defectName != "All")
-            query = query.Where(x => x.DefectName == defectName || x.NameDefect == defectName);
-
-        var countKey = $"{searchTerm ?? ""}|{judge ?? ""}|{panelId ?? ""}|{machineCode ?? ""}|{lineCode ?? ""}|{zone ?? ""}|{defectName ?? ""}";
-        var isRelational = db.Database.IsRelational();
-        int totalCount;
-        if (isRelational && ProductCountCache.TryGetValue(countKey, out var cachedCount) && cachedCount.ExpiresAtUtc > DateTimeOffset.UtcNow)
-        {
-            totalCount = cachedCount.Count;
-        }
-        else
-        {
-            totalCount = await query.CountAsync();
-            if (isRelational)
+            var filtered = context.ProductRecords.AsNoTracking().AsQueryable();
+            if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                ProductCountCache[countKey] = (DateTimeOffset.UtcNow.AddSeconds(30), totalCount);
+                var term = searchTerm.Trim();
+                filtered = filtered.Where(x => x.KeyId.Contains(term) || x.PanelId.Contains(term) || x.NameDefect.Contains(term) || (x.Zone != null && x.Zone.Contains(term)) || (x.DefectName != null && x.DefectName.Contains(term)));
             }
+            if (!string.IsNullOrWhiteSpace(judge) && judge != "All")
+            {
+                filtered = filtered.Where(x => x.Judge == judge);
+            }
+            if (!string.IsNullOrWhiteSpace(panelId))
+            {
+                filtered = filtered.Where(x => x.PanelId == panelId);
+            }
+            if (!string.IsNullOrWhiteSpace(machineCode) && machineCode != "All")
+            {
+                filtered = filtered.Where(x => x.MachineCode == machineCode);
+            }
+            if (!string.IsNullOrWhiteSpace(lineCode) && lineCode != "All")
+            {
+                filtered = filtered.Where(x => x.LineCode == lineCode);
+            }
+            if (!string.IsNullOrWhiteSpace(zone) && zone != "All") filtered = filtered.Where(x => x.Zone == zone);
+            if (!string.IsNullOrWhiteSpace(defectName) && defectName != "All")
+                filtered = filtered.Where(x => x.DefectName == defectName || x.NameDefect == defectName);
+            return filtered;
         }
+
+        var query = Filtered(db);
+        var countKey = $"{searchTerm ?? ""}|{judge ?? ""}|{panelId ?? ""}|{machineCode ?? ""}|{lineCode ?? ""}|{zone ?? ""}|{defectName ?? ""}";
+        var totalCount = db.Database.IsRelational() && scopeFactory is not null
+            ? await ProductCounts.GetAsync(countKey, () => query.CountAsync(), async () =>
+            {
+                using var scope = scopeFactory.CreateScope();
+                return await Filtered(scope.ServiceProvider.GetRequiredService<AutoVerifyDbContext>()).CountAsync();
+            })
+            : await query.CountAsync();
 
         // Two-step deferred join: select only the primary keys from the index, then fetch the 25 full rows by PK
         var pageIds = await query
@@ -1928,23 +1947,29 @@ public sealed class AutoVerifyStore(
             query = query.Where(x => x.LineCode == normLine);
         }
 
-        var candidates = await query
-            .Where(x => x.Judge == "NG" || x.Judge == "N" || x.Judge == "N/A" || x.Judge == "NA" || x.Judge == "Undetermined" || x.Judge == "NeedsReview")
-            .OrderByDescending(x => x.InspectedAtUtc)
-            .Take(200)
-            .Select(x => new OverkillCandidateDto(
-                x.KeyId,
-                x.Judge,
-                x.PanelId,
-                x.PanelJudge,
-                x.NameDefect,
-                x.MachineCode,
-                x.LineCode,
-                x.InspectedAtUtc
-            ))
-            .ToArrayAsync();
+        // One query per judge value: with `Judge = x` the (Judge, InspectedAtUtc) index yields the newest rows directly.
+        // A single `Judge IN (...)` has to sort every matching row first, which timed out with millions of products.
+        var newest = new List<OverkillCandidateDto>();
+        foreach (var judge in new[] { "NG", "N", "N/A", "NA", "Undetermined", "NeedsReview" })
+        {
+            newest.AddRange(await query
+                .Where(x => x.Judge == judge)
+                .OrderByDescending(x => x.InspectedAtUtc)
+                .Take(200)
+                .Select(x => new OverkillCandidateDto(
+                    x.KeyId,
+                    x.Judge,
+                    x.PanelId,
+                    x.PanelJudge,
+                    x.NameDefect,
+                    x.MachineCode,
+                    x.LineCode,
+                    x.InspectedAtUtc
+                ))
+                .ToArrayAsync());
+        }
 
-        return candidates;
+        return newest.OrderByDescending(x => x.InspectedAtUtc).Take(200).ToArray();
     }
 
     public async Task<OverkillAnalysisResponse> GetOverkillAnalysisAsync(string? machineCode, string? lineCode, double minNgShare = 0)
@@ -2755,7 +2780,9 @@ public sealed class AutoVerifyStore(
         {
             if (uri.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || uri.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             {
-                return uri;
+                // A stored SeaweedFS URL (e.g. http://localhost:8888/...) only resolves on the server itself; a browser on
+                // another PC would hit its own localhost and get a 404. Let the API fetch it and stream the bytes instead.
+                return $"/api/v1/image-crawler/preview/{defect.Id}?vp=0";
             }
             if (uri.StartsWith("/"))
             {
@@ -2786,6 +2813,7 @@ public sealed class AutoVerifyStore(
         db.ProductRecords.Add(entity);
         await db.SaveChangesAsync();
         InvalidateProductCaches();
+        ProductCounts.Clear(); // a product added by hand should show in the total right away
         return ToResponse(entity);
     }
 

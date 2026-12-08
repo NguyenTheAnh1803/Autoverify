@@ -1157,17 +1157,17 @@ export function OpReconciliationTab({
               <table className="analytics-data-table">
                 <thead>
                   <tr>
-                    <th>#</th>
-                    <th>FOG ID / KeyId</th>
-                    <th>OP Defect</th>
-                    <th>OP Judge</th>
-                    <th>Product Judge</th>
-                    <th>Product Defect</th>
-                    <th>Defect Records</th>
-                    <th>Classification</th>
-                    <th>Machine / Line</th>
-                    <th>OP Time</th>
-                    <th>Batch Trace</th>
+                    <th scope="col">#</th>
+                    <th scope="col">FOG ID / KeyId</th>
+                    <th scope="col">OP Defect</th>
+                    <th scope="col">OP Judge</th>
+                    <th scope="col">Product Judge</th>
+                    <th scope="col">Product Defect</th>
+                    <th scope="col">Defect Records</th>
+                    <th scope="col">Classification</th>
+                    <th scope="col">Machine / Line</th>
+                    <th scope="col">OP Time</th>
+                    <th scope="col">Batch Trace</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1246,15 +1246,15 @@ export function OpReconciliationTab({
               <table className="analytics-data-table" role="table">
                 <thead>
                   <tr>
-                    <th>Machine Defect Name</th>
-                    <th>Family</th>
-                    <th>Machine NG</th>
-                    <th>Real Defect</th>
-                    <th>Overkill</th>
-                    <th>Overkill Rate (%)</th>
-                    <th>Mapped OP Defect Names</th>
-                    <th>Assessment & Action</th>
-                    <th className="text-right">Action</th>
+                    <th scope="col">Machine Defect Name</th>
+                    <th scope="col">Family</th>
+                    <th scope="col">Machine NG</th>
+                    <th scope="col">Real Defect</th>
+                    <th scope="col">Overkill</th>
+                    <th scope="col">Overkill Rate (%)</th>
+                    <th scope="col">Mapped OP Defect Names</th>
+                    <th scope="col">Assessment & Action</th>
+                    <th scope="col" className="text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1377,12 +1377,12 @@ export function OpReconciliationTab({
               <table className="analytics-data-table" role="table">
                 <thead>
                   <tr>
-                    <th>Feature Parameter</th>
-                    <th className="text-overkill">Overkill Mean</th>
-                    <th className="text-overkill">Overkill [Min - Max]</th>
-                    <th className="text-real">Real Defect Mean</th>
-                    <th className="text-real">Real Defect [Min - Max]</th>
-                    <th>Separation Assessment</th>
+                    <th scope="col">Feature Parameter</th>
+                    <th scope="col" className="text-overkill">Overkill Mean</th>
+                    <th scope="col" className="text-overkill">Overkill [Min - Max]</th>
+                    <th scope="col" className="text-real">Real Defect Mean</th>
+                    <th scope="col" className="text-real">Real Defect [Min - Max]</th>
+                    <th scope="col">Separation Assessment</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1582,7 +1582,7 @@ export function OpReconciliationTab({
               </div>
               <div className="table-responsive" style={{ maxHeight: 480 }}>
                 <table className="analytics-data-table">
-                  <thead><tr><th>Priority</th><th>Rule / Error Item</th><th>VP</th><th>Status</th><th>Occurrences</th><th>% Total</th><th>DefectTypeID</th></tr></thead>
+                  <thead><tr><th scope="col">Priority</th><th scope="col">Rule / Error Item</th><th scope="col">VP</th><th scope="col">Status</th><th scope="col">Occurrences</th><th scope="col">% Total</th><th scope="col">DefectTypeID</th></tr></thead>
                   <tbody>
                     {clsfAnalysis.rules.map((rule) => (
                       <tr key={`${rule.priority}-${rule.ruleName}`} style={{ opacity: rule.isOccurring ? 1 : 0.55 }}>
@@ -1613,15 +1613,15 @@ export function OpReconciliationTab({
               <table className="analytics-data-table" role="table">
                 <thead>
                   <tr>
-                    <th>OP Defect Name (Input)</th>
-                    <th>Machine / Package</th>
-                    <th>Machine Defect Target</th>
-                    <th>Family</th>
-                    <th>Component</th>
-                    <th>Classification</th>
-                    <th>Description / Notes</th>
-                    <th>Updated</th>
-                    <th className="text-right">Actions</th>
+                    <th scope="col">OP Defect Name (Input)</th>
+                    <th scope="col">Machine / Package</th>
+                    <th scope="col">Machine Defect Target</th>
+                    <th scope="col">Family</th>
+                    <th scope="col">Component</th>
+                    <th scope="col">Classification</th>
+                    <th scope="col">Description / Notes</th>
+                    <th scope="col">Updated</th>
+                    <th scope="col" className="text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1819,7 +1819,7 @@ export function OpReconciliationTab({
             {parsedBulkMappings.length > 0 && (
               <div className="table-responsive" style={{ maxHeight: 280 }}>
                 <table className="analytics-data-table">
-                  <thead><tr><th>OP Defect</th><th>Family</th><th>Component</th><th>Machine Code</th></tr></thead>
+                  <thead><tr><th scope="col">OP Defect</th><th scope="col">Family</th><th scope="col">Component</th><th scope="col">Machine Code</th></tr></thead>
                   <tbody>{parsedBulkMappings.slice(0, 50).map((m, i) => (
                     <tr key={`${m.opDefectName}-${i}`}><td>{m.opDefectName}</td><td>{m.defectFamily}</td><td>{m.componentGroup}</td><td className="font-mono">{m.machineDefectName}</td></tr>
                   ))}</tbody>
@@ -1929,11 +1929,11 @@ export function OpReconciliationTab({
                 <table className="analytics-data-table">
                   <thead>
                     <tr>
-                      <th style={{ width: '40px' }}>#</th>
-                      <th>FOG ID (Key ID)</th>
-                      <th>OP Defect Name</th>
-                      <th style={{ width: '90px' }}>Judgment</th>
-                      <th>Dictionary Mapping</th>
+                      <th scope="col" style={{ width: '40px' }}>#</th>
+                      <th scope="col">FOG ID (Key ID)</th>
+                      <th scope="col">OP Defect Name</th>
+                      <th scope="col" style={{ width: '90px' }}>Judgment</th>
+                      <th scope="col">Dictionary Mapping</th>
                     </tr>
                   </thead>
                   <tbody>

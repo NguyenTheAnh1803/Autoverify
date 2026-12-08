@@ -327,12 +327,12 @@ export const GmmChart: React.FC<GmmChartProps> = ({
           <table className="analytics-data-table">
             <thead>
               <tr>
-                <th>Component</th>
-                <th>Mixture Weight</th>
-                <th>Observation Size</th>
-                <th>Mean Vector ({selectedFeatures.join(', ')})</th>
-                <th>Variance Vector</th>
-                <th>Action</th>
+                <th scope="col">Component</th>
+                <th scope="col">Mixture Weight</th>
+                <th scope="col">Observation Size</th>
+                <th scope="col">Mean Vector ({selectedFeatures.join(', ')})</th>
+                <th scope="col">Variance Vector</th>
+                <th scope="col">Action</th>
               </tr>
             </thead>
             <tbody>

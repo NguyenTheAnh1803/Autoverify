@@ -423,10 +423,10 @@ export const FeatureRelationshipChart: React.FC<FeatureRelationshipChartProps> =
               <table className="analytics-data-table">
                 <thead>
                   <tr>
-                    <th>Defect Family</th>
-                    <th>Observations</th>
-                    <th>Available Features</th>
-                    <th>Coverage Assessment</th>
+                    <th scope="col">Defect Family</th>
+                    <th scope="col">Observations</th>
+                    <th scope="col">Available Features</th>
+                    <th scope="col">Coverage Assessment</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -478,14 +478,14 @@ export const FeatureRelationshipChart: React.FC<FeatureRelationshipChartProps> =
           <table className="analytics-data-table">
             <thead>
               <tr>
-                <th>Feature A</th>
-                <th>Feature B</th>
-                <th>Pearson (r)</th>
-                <th>Spearman (ρ)</th>
-                <th>Overlap Count</th>
-                <th>P-Value</th>
-                <th>Strength</th>
-                <th>Action</th>
+                <th scope="col">Feature A</th>
+                <th scope="col">Feature B</th>
+                <th scope="col">Pearson (r)</th>
+                <th scope="col">Spearman (ρ)</th>
+                <th scope="col">Overlap Count</th>
+                <th scope="col">P-Value</th>
+                <th scope="col">Strength</th>
+                <th scope="col">Action</th>
               </tr>
             </thead>
             <tbody>

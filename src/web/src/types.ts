@@ -1610,6 +1610,11 @@ export type ProductionFeatureJob = {
 export type ProductHandoff = {
   keyId: string
   sourceUri?: string
+  machineCode?: string
+  lineCode?: string
+  defectName?: string
+  judge?: string
+  requestedAt?: number
 }
 
 export type ActivePreviewSessionState = {

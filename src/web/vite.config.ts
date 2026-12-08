@@ -11,7 +11,7 @@ export default defineConfig({
       output: {
         // Libraries change rarely: keeping them out of the app chunk lets browsers keep them cached across releases.
         manualChunks(id: string) {
-          if (/node_modules[\/](react|react-dom|scheduler)[\/]/.test(id)) return 'react-vendor'
+          if (/node_modules[/](react|react-dom|scheduler)[/]/.test(id)) return 'react-vendor'
           return undefined
         },
       },

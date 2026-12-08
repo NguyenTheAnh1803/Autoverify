@@ -826,12 +826,12 @@ export const DefectFeatureAnalyticsDashboard: React.FC<DefectFeatureAnalyticsDas
                       <table className="analytics-data-table" role="table">
                         <thead>
                           <tr>
-                            <th>Job ID</th>
-                            <th>Analysis Type</th>
-                            <th>Status</th>
-                            <th>Progress</th>
-                            <th>Created At</th>
-                            <th>Actions</th>
+                            <th scope="col">Job ID</th>
+                            <th scope="col">Analysis Type</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Progress</th>
+                            <th scope="col">Created At</th>
+                            <th scope="col">Actions</th>
                           </tr>
                         </thead>
                         <tbody>

@@ -8,6 +8,19 @@ import type { AiProductResult, AiProductSummary, AiSubmitResult, DatabaseConnect
 
 const PRODUCT_COLUMNS = ['Key ID', 'Judge', 'AI', 'OP Marking', 'OP Defect / Note', 'Zone', 'Defect Name', 'Panel', 'Panel judge', 'Machine', 'Line', 'DateTime Inspection', 'Defect Pack']
 
+function buildProductHandoff(product: ProductRecord): ProductHandoff {
+  const resolvedDefect =
+    product.defectName || (product.nameDefect && product.nameDefect !== 'None' ? product.nameDefect : undefined)
+  return {
+    keyId: product.keyId,
+    sourceUri: product.defectPackUrl ?? undefined,
+    machineCode: product.machineCode || undefined,
+    lineCode: product.lineCode || undefined,
+    defectName: resolvedDefect,
+    judge: product.judge || undefined,
+  }
+}
+
 export function ProductsTab({
   onNotice,
   onAnalyzeDefects,
@@ -330,7 +343,7 @@ export function ProductsTab({
                           <button
                             type="button"
                             className="compact-button secondary text-xs"
-                            onClick={() => onAnalyzeDefects({ keyId: product.keyId, sourceUri: product.defectPackUrl ?? undefined })}
+                            onClick={() => onAnalyzeDefects(buildProductHandoff(product))}
                             title="Decompress & parse defect records in Defect & Feature Analysis"
                             style={{ padding: '2px 8px' }}
                           >
@@ -345,7 +358,7 @@ export function ProductsTab({
                           <button
                             type="button"
                             className="compact-button secondary text-xs"
-                            onClick={() => onAnalyzeDefects({ keyId: product.keyId })}
+                            onClick={() => onAnalyzeDefects(buildProductHandoff(product))}
                             title="Analyze defects by Key ID in Defect & Feature Analysis"
                             style={{ padding: '1px 6px' }}
                           >
@@ -518,7 +531,7 @@ export function ProductsTab({
         </div>
       )}
 
-      <Modal title="Create product" description="POST /products" open={productOpen} onClose={() => setProductOpen(false)}>
+      <Modal title="Create product" description="Register a new product record for inspection tracking" open={productOpen} onClose={() => setProductOpen(false)}>
         <form className="modal-form" onSubmit={(event) => void createProduct(event)}>
           <div className="query-form-grid">
             <Field label="Key ID" required>
@@ -560,7 +573,7 @@ export function ProductsTab({
         </form>
       </Modal>
 
-      <Modal title="Create defect" description="POST /defects" open={defectOpen} onClose={() => setDefectOpen(false)}>
+      <Modal title="Create defect" description="Log a defect observation linked to a product key" open={defectOpen} onClose={() => setDefectOpen(false)}>
         <form className="modal-form" onSubmit={(event) => void createDefect(event)}>
           <div className="query-form-grid">
             <Field label="Key ID" required>
@@ -614,7 +627,7 @@ export function ProductsTab({
         </form>
       </Modal>
 
-      <Modal title="Multi-table product scan" description="POST /products/scan" open={scanOpen} onClose={() => setScanOpen(false)}>
+      <Modal title="Multi-table product scan" description="Scan multiple remote AOI tables for a batch of product keys" open={scanOpen} onClose={() => setScanOpen(false)}>
         <form className="modal-form" onSubmit={(event) => void runScan(event)}>
           <Field label="Database connection">
             <select name="connectionId" defaultValue="">
@@ -651,7 +664,7 @@ export function ProductsTab({
         </form>
       </Modal>
 
-      <Modal title={`Defects · ${selectedKey}`} description="GET /products/{keyId}/defects" open={inspectOpen} onClose={() => setInspectOpen(false)} wide>
+      <Modal title={`Defects · ${selectedKey}`} description="Inspect linked defect records, feature payloads, and camera images" open={inspectOpen} onClose={() => setInspectOpen(false)} wide>
         <div className="hstack justify-between" style={{ marginBottom: '10px' }}>
           <span className="text-xs" style={{ color: '#64748b' }}>
             List of individual defects for product <strong>{selectedKey}</strong>
@@ -679,11 +692,9 @@ export function ProductsTab({
                   type="button"
                   className="compact-button secondary text-xs"
                   onClick={() => {
+                    const selectedProduct = products.find((p) => p.keyId === selectedKey)
                     setInspectOpen(false)
-                    onAnalyzeDefects({
-                      keyId: selectedKey,
-                      sourceUri: storageApi.productDefectPackUrl(selectedKey),
-                    })
+                    onAnalyzeDefects(selectedProduct ? buildProductHandoff(selectedProduct) : { keyId: selectedKey })
                   }}
                   style={{ padding: '2px 8px' }}
                   title="Decompress & parse defect records in Defect & Feature Analysis"

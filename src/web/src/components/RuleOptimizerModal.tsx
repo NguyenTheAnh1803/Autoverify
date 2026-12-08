@@ -59,14 +59,7 @@ export const RuleOptimizerModal: React.FC<RuleOptimizerModalProps> = ({
   const [targetVersion, setTargetVersion] = useState<string>(getNextVersion(rule.version))
   const [changeDescription, setChangeDescription] = useState<string>('Optimized thresholds via Rule Studio 2.0')
 
-  // Initial load of tuning analysis
-  React.useEffect(() => {
-    if (open && rule.id) {
-      void runTuningAnalysis()
-    }
-  }, [open, rule.id])
-
-  async function runTuningAnalysis() {
+  const runTuningAnalysis = React.useCallback(async () => {
     setLoadingTuning(true)
     try {
       const res = await classifierRulesApi.getTuningAnalysis(rule.id)
@@ -87,7 +80,14 @@ export const RuleOptimizerModal: React.FC<RuleOptimizerModalProps> = ({
     } finally {
       setLoadingTuning(false)
     }
-  }
+  }, [rule.id, rule.scriptContent, onNotice])
+
+  // Initial load of tuning analysis
+  React.useEffect(() => {
+    if (open && rule.id) {
+      void runTuningAnalysis()
+    }
+  }, [open, rule.id, runTuningAnalysis])
 
   async function handleRunSimulation() {
     setSimulating(true)
@@ -192,13 +192,13 @@ export const RuleOptimizerModal: React.FC<RuleOptimizerModalProps> = ({
               <table className="analytics-data-table" role="table">
                 <thead>
                   <tr>
-                    <th>Feature Parameter</th>
-                    <th>Current Threshold</th>
-                    <th>Proposed Gold Threshold</th>
-                    <th className="text-overkill">Overkill [Min - Max]</th>
-                    <th className="text-real">Real Defect [Min - Max]</th>
-                    <th>Projected Overkill Cut</th>
-                    <th>Algorithmic Explanation</th>
+                    <th scope="col">Feature Parameter</th>
+                    <th scope="col">Current Threshold</th>
+                    <th scope="col">Proposed Gold Threshold</th>
+                    <th scope="col" className="text-overkill">Overkill [Min - Max]</th>
+                    <th scope="col" className="text-real">Real Defect [Min - Max]</th>
+                    <th scope="col">Projected Overkill Cut</th>
+                    <th scope="col">Algorithmic Explanation</th>
                   </tr>
                 </thead>
                 <tbody>

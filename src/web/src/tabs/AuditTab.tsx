@@ -43,7 +43,7 @@ export function AuditTab({ onNotice }: { onNotice: (notice: Notice) => void }) {
         </p>
       </section>
       <DataTable
-        eyebrow="GET /audit-events"
+        eyebrow="SYSTEM ACTIVITY LOG"
         title="Full audit log"
         columns={['When', 'Actor', 'Action', 'Target type', 'Target ID', 'Message']}
         status={status}

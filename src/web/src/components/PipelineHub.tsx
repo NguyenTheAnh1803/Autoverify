@@ -594,18 +594,18 @@ export function PipelineHub({
                   <table>
                     <thead>
                       <tr>
-                        <th>{sortHeader('Status', 'priority')}</th>
-                        <th>{sortHeader('Pipeline', 'name')}</th>
-                        <th>Machine</th>
-                        <th>{sortHeader('Line', 'line')}</th>
-                        <th>Model</th>
-                        <th>Connection</th>
-                        <th>Tables</th>
-                        <th>Image API</th>
-                        <th>Schedule</th>
-                        <th>Last ingestion</th>
-                        <th>Result</th>
-                        <th className="pipeline-col-action" aria-label="Actions" />
+                        <th scope="col">{sortHeader('Status', 'priority')}</th>
+                        <th scope="col">{sortHeader('Pipeline', 'name')}</th>
+                        <th scope="col">Machine</th>
+                        <th scope="col">{sortHeader('Line', 'line')}</th>
+                        <th scope="col">Model</th>
+                        <th scope="col">Connection</th>
+                        <th scope="col">Tables</th>
+                        <th scope="col">Image API</th>
+                        <th scope="col">Schedule</th>
+                        <th scope="col">Last ingestion</th>
+                        <th scope="col">Result</th>
+                        <th scope="col" className="pipeline-col-action" aria-label="Actions" />
                       </tr>
                     </thead>
                     <tbody>

@@ -383,13 +383,13 @@ export const PcaCharts: React.FC<PcaChartsProps> = ({ result, onSelectRowIndex }
             <table className="analytics-data-table" role="table">
               <thead>
                 <tr>
-                  <th>Row Index</th>
-                  <th className="num">PC1</th>
-                  <th className="num">PC2</th>
-                  <th className="num">Hotelling T²</th>
-                  <th className="num">SPE / Q</th>
-                  <th>Classification</th>
-                  <th>Action</th>
+                  <th scope="col">Row Index</th>
+                  <th scope="col" className="num">PC1</th>
+                  <th scope="col" className="num">PC2</th>
+                  <th scope="col" className="num">Hotelling T²</th>
+                  <th scope="col" className="num">SPE / Q</th>
+                  <th scope="col">Classification</th>
+                  <th scope="col">Action</th>
                 </tr>
               </thead>
               <tbody>

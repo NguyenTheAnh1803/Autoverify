@@ -64,11 +64,8 @@ export function originalVpOf(item: AnomalyThumbnailItem): string {
   return '0'
 }
 
-/** The angle a card shows before the user picks one: the path's own angle when it has one, else VP0. */
-export function defaultVpOf(item: AnomalyThumbnailItem) {
-  const original = originalVpOf(item)
-  return original && original !== '0' ? original : '0'
-}
+/** The angle a card shows before the user picks one. Always VP0; other angles are fetched only when clicked. */
+export const DEFAULT_VP = '0'
 
 /** Show an angle on a card, fetching it from the PC image API the first time. */
 export async function selectCardVp(item: AnomalyThumbnailItem, vp: string, requestOriginal: boolean, onNotice: (notice: Notice) => void) {

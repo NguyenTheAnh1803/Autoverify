@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { connectionsApi } from '../api'
+import { useConfirm } from '../confirm'
 import { Field, Icon, Modal } from '../ui'
 import type {
   BatchProvisionLineItem,
@@ -126,25 +127,27 @@ function parseClientPath(raw: string, defaultHost = '127.0.0.1', defaultDb = 'Pr
   return { raw, lineCode: line, machineCode: machine, modelCode: model, host, databaseName: db }
 }
 
+const EXAMPLE_MULTI_PATHS = `\\\\10.20.1.1\\AOI_Export\\LINE-01
+\\\\10.20.1.2\\AOI_Export\\LINE-02
+\\\\10.20.1.3\\AOI_Export\\LINE-03`
+
 export const BatchConnectionsModal: React.FC<BatchConnectionsModalProps> = ({
   open,
   onClose,
   onNotice,
   onCompleted,
 }) => {
-  // Multi-Path text
-  const [multiPathText, setMultiPathText] = useState(
-    `\\\\10.20.1.1\\AOI_Export\\LINE-01
-\\\\10.20.1.2\\AOI_Export\\LINE-02
-\\\\10.20.1.3\\AOI_Export\\LINE-03`
-  )
+  const confirm = useConfirm()
+
+  // Multi-Path text (starts empty to prevent accidental sample commits)
+  const [multiPathText, setMultiPathText] = useState('')
 
   // Default DB credentials template
   const [engine, setEngine] = useState('MariaDB')
   const [defaultHost, setDefaultHost] = useState('127.0.0.1')
   const [port, setPort] = useState(3306)
   const [defaultDatabase, setDefaultDatabase] = useState('aoi_{line}')
-  const [username, setUsername] = useState('root')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
 
   // Submitting state
@@ -163,6 +166,14 @@ export const BatchConnectionsModal: React.FC<BatchConnectionsModalProps> = ({
       onNotice({ tone: 'error', message: 'Please enter at least one line or path.' })
       return
     }
+
+    const uniqueHosts = new Set(parsedMultiPaths.map((p) => p.host)).size
+    const approved = await confirm({
+      title: `Register ${parsedMultiPaths.length} database connection(s)?`,
+      message: `This will create or update ${parsedMultiPaths.length} ${engine} connection(s) across ${uniqueHosts} host(s). Existing matching connections will be overwritten.`,
+      confirmLabel: `Save ${parsedMultiPaths.length} Connections`,
+    })
+    if (!approved) return
 
     setSubmitting(true)
     setResultSummary(null)
@@ -241,9 +252,18 @@ export const BatchConnectionsModal: React.FC<BatchConnectionsModalProps> = ({
             <label className="text-xs font-bold text-soft">
               Paste Connection Paths (1 line or path per row):
             </label>
-            <span className="tag-badge font-bold text-xs" style={{ background: 'var(--blue-600)', color: '#fff' }}>
-              {parsedMultiPaths.length} Connections Detected
-            </span>
+            <div className="hstack gap-sm">
+              <button
+                type="button"
+                className="ghost-button compact"
+                onClick={() => setMultiPathText(EXAMPLE_MULTI_PATHS)}
+              >
+                Load Example Format
+              </button>
+              <span className="tag-badge font-bold text-xs" style={{ background: 'var(--blue-600)', color: '#fff' }}>
+                {parsedMultiPaths.length} Connections Detected
+              </span>
+            </div>
           </div>
 
           <textarea
@@ -251,7 +271,7 @@ export const BatchConnectionsModal: React.FC<BatchConnectionsModalProps> = ({
             value={multiPathText}
             onChange={(e) => setMultiPathText(e.target.value)}
             rows={7}
-            placeholder={`\\\\10.20.1.1\\AOI_Export\\LINE-01\n\\\\10.20.1.2\\AOI_Export\\LINE-02\n...`}
+            placeholder={EXAMPLE_MULTI_PATHS}
             style={{
               background: 'var(--slate-50)',
               padding: '10px',
@@ -275,14 +295,14 @@ export const BatchConnectionsModal: React.FC<BatchConnectionsModalProps> = ({
               <table className="analytics-data-table m-0" role="table" >
                 <thead>
                   <tr>
-                    <th style={{ width: '40px' }}>#</th>
-                    <th>Line Code</th>
-                    <th>Machine Code</th>
-                    <th>Model</th>
-                    <th>Host / IP</th>
-                    <th>Database Name</th>
-                    <th>Port</th>
-                    <th>Engine</th>
+                    <th scope="col" style={{ width: '40px' }}>#</th>
+                    <th scope="col">Line Code</th>
+                    <th scope="col">Machine Code</th>
+                    <th scope="col">Model</th>
+                    <th scope="col">Host / IP</th>
+                    <th scope="col">Database Name</th>
+                    <th scope="col">Port</th>
+                    <th scope="col">Engine</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -367,7 +387,7 @@ export const BatchConnectionsModal: React.FC<BatchConnectionsModalProps> = ({
             className="primary"
             style={{ padding: '8px 24px' }}
             onClick={() => void handleExecute()}
-            disabled={submitting}
+            disabled={submitting || parsedMultiPaths.length === 0}
           >
             {submitting
               ? 'Saving Connections...'

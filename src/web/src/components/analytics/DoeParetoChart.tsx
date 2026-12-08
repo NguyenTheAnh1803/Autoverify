@@ -233,13 +233,13 @@ export const DoeParetoChart: React.FC<DoeParetoChartProps> = ({ result, onSelect
           <table className="analytics-data-table" role="table">
             <thead>
               <tr>
-                <th>Term</th>
-                <th>Type</th>
-                <th className="num">Coefficient</th>
-                <th className="num">Std Error</th>
-                <th className="num">T-Statistic</th>
-                <th className="num">P-Value</th>
-                <th>Significance</th>
+                <th scope="col">Term</th>
+                <th scope="col">Type</th>
+                <th scope="col" className="num">Coefficient</th>
+                <th scope="col" className="num">Std Error</th>
+                <th scope="col" className="num">T-Statistic</th>
+                <th scope="col" className="num">P-Value</th>
+                <th scope="col">Significance</th>
               </tr>
             </thead>
             <tbody>

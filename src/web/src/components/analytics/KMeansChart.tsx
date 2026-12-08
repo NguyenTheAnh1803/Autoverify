@@ -331,12 +331,12 @@ export const KMeansChart: React.FC<KMeansChartProps> = ({
           <table className="analytics-data-table">
             <thead>
               <tr>
-                <th>Cluster</th>
-                <th>Observation Count</th>
-                <th>Share (%)</th>
-                <th>Mean Dist to Centroid</th>
-                <th>Centroid Coordinates ({selectedFeatures.join(', ')})</th>
-                <th>Action</th>
+                <th scope="col">Cluster</th>
+                <th scope="col">Observation Count</th>
+                <th scope="col">Share (%)</th>
+                <th scope="col">Mean Dist to Centroid</th>
+                <th scope="col">Centroid Coordinates ({selectedFeatures.join(', ')})</th>
+                <th scope="col">Action</th>
               </tr>
             </thead>
             <tbody>

@@ -685,54 +685,54 @@ export function DefectPreviewGrid({
           <table className="preview-excel-table" role="table">
             <thead>
               <tr>
-                <th className="excel-th col-index sortable" {...sortableHeader('rowIndex')}>
+                <th scope="col" className="excel-th col-index sortable" {...sortableHeader('rowIndex')}>
                   <span>#</span>
                   {sortIcon('rowIndex')}
                 </th>
-                <th className="excel-th col-key sortable" {...sortableHeader('keyId')}>
+                <th scope="col" className="excel-th col-key sortable" {...sortableHeader('keyId')}>
                   <span>Product / Key ID</span>
                   {sortIcon('keyId')}
                 </th>
-                <th className="excel-th col-defect-id sortable" {...sortableHeader('defectId')}>
+                <th scope="col" className="excel-th col-defect-id sortable" {...sortableHeader('defectId')}>
                   <span>Defect ID</span>
                   {sortIcon('defectId')}
                 </th>
-                <th className="excel-th col-name sortable" {...sortableHeader('defectName')}>
+                <th scope="col" className="excel-th col-name sortable" {...sortableHeader('defectName')}>
                   <span>Defect Name</span>
                   {sortIcon('defectName')}
                 </th>
-                <th className="excel-th col-judge sortable" {...sortableHeader('judge')}>
+                <th scope="col" className="excel-th col-judge sortable" {...sortableHeader('judge')}>
                   <span>Judge</span>
                   {sortIcon('judge')}
                 </th>
-                <th className="excel-th col-severity sortable" {...sortableHeader('severity')}>
+                <th scope="col" className="excel-th col-severity sortable" {...sortableHeader('severity')}>
                   <span>Severity</span>
                   {sortIcon('severity')}
                 </th>
-                <th className="excel-th col-type sortable" {...sortableHeader('defectType')}>
+                <th scope="col" className="excel-th col-type sortable" {...sortableHeader('defectType')}>
                   <span>Type</span>
                   {sortIcon('defectType')}
                 </th>
-                <th className="excel-th col-component sortable" {...sortableHeader('componentName')}>
+                <th scope="col" className="excel-th col-component sortable" {...sortableHeader('componentName')}>
                   <span>Component</span>
                   {sortIcon('componentName')}
                 </th>
-                <th className="excel-th col-coords">
+                <th scope="col" className="excel-th col-coords">
                   <span>Coord (X, Y)</span>
                 </th>
-                <th className="excel-th col-table sortable" {...sortableHeader('defectTable')}>
+                <th scope="col" className="excel-th col-table sortable" {...sortableHeader('defectTable')}>
                   <span>Table</span>
                   {sortIcon('defectTable')}
                 </th>
-                <th className="excel-th col-confidence sortable" {...sortableHeader('confidenceScore')}>
+                <th scope="col" className="excel-th col-confidence sortable" {...sortableHeader('confidenceScore')}>
                   <span>Confidence</span>
                   {sortIcon('confidenceScore')}
                 </th>
-                <th className="excel-th col-time sortable" {...sortableHeader('inspectedAtUtc')}>
+                <th scope="col" className="excel-th col-time sortable" {...sortableHeader('inspectedAtUtc')}>
                   <span>Inspected Time</span>
                   {sortIcon('inspectedAtUtc')}
                 </th>
-                <th className="excel-th col-actions">
+                <th scope="col" className="excel-th col-actions">
                   <span>Image / Inspect</span>
                 </th>
               </tr>

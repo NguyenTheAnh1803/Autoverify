@@ -1035,18 +1035,43 @@ export function OverkillTab({
 
       {/* Sub-View Navigation Tabs */}
       <div className="module-tabs-bar" style={{ margin: '8px 0 16px 0' }}>
-        <div className="module-tabs-list" role="tablist">
+        <div
+          className="module-tabs-list"
+          role="tablist"
+          aria-label="Overkill analysis views"
+          onKeyDown={(event) => {
+            const views: OverkillActiveView[] = ['trend', 'lines', 'reconciliation', 'thumbnails', 'leakage', 'systems']
+            const currentIndex = views.indexOf(activeView)
+            if (currentIndex < 0) return
+            let nextIndex = -1
+            if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % views.length
+            else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + views.length) % views.length
+            else if (event.key === 'Home') nextIndex = 0
+            else if (event.key === 'End') nextIndex = views.length - 1
+            if (nextIndex < 0) return
+            event.preventDefault()
+            const nextView = views[nextIndex]
+            setActiveView(nextView)
+            window.requestAnimationFrame(() => document.getElementById(`overkill-tab-${nextView}`)?.focus())
+          }}
+        >
           <button
+            id="overkill-tab-trend"
             type="button"
             role="tab"
+            aria-selected={activeView === 'trend'}
+            tabIndex={activeView === 'trend' ? 0 : -1}
             className={`module-tab-item ${activeView === 'trend' ? 'active' : ''}`}
             onClick={() => setActiveView('trend')}
           >
             <span><Icon name="operations" className="icon inline-icon" />Trend Analysis: Real NG vs Overkill</span>
           </button>
           <button
+            id="overkill-tab-lines"
             type="button"
             role="tab"
+            aria-selected={activeView === 'lines'}
+            tabIndex={activeView === 'lines' ? 0 : -1}
             className={`module-tab-item ${activeView === 'lines' ? 'active' : ''}`}
             onClick={() => setActiveView('lines')}
           >
@@ -1058,16 +1083,22 @@ export function OverkillTab({
             ) : null}
           </button>
           <button
+            id="overkill-tab-reconciliation"
             type="button"
             role="tab"
+            aria-selected={activeView === 'reconciliation'}
+            tabIndex={activeView === 'reconciliation' ? 0 : -1}
             className={`module-tab-item ${activeView === 'reconciliation' ? 'active' : ''}`}
             onClick={() => setActiveView('reconciliation')}
           >
             <span><Icon name="clipboard" className="icon inline-icon" />OP Reconciliation Dashboard & Deep-Dive</span>
           </button>
           <button
+            id="overkill-tab-thumbnails"
             type="button"
             role="tab"
+            aria-selected={activeView === 'thumbnails'}
+            tabIndex={activeView === 'thumbnails' ? 0 : -1}
             className={`module-tab-item ${activeView === 'thumbnails' ? 'active' : ''}`}
             onClick={() => setActiveView('thumbnails')}
           >
@@ -1079,21 +1110,27 @@ export function OverkillTab({
             ) : null}
           </button>
           <button
+            id="overkill-tab-leakage"
             type="button"
             role="tab"
+            aria-selected={activeView === 'leakage'}
+            tabIndex={activeView === 'leakage' ? 0 : -1}
             className={`module-tab-item ${activeView === 'leakage' ? 'active' : ''}`}
             onClick={() => setActiveView('leakage')}
           >
             <span><Icon name="overkill" className="icon inline-icon" />Defect Escape Investigation (Leakage)</span>
             {trendData && trendData.summary.leakageCount > 0 ? (
-              <span className="tag-badge text-xs" style={{ background: 'var(--status-ng)', color: '#fff', marginLeft: '6px' }}>
+              <span className="tag-badge text-xs" style={{ background: 'var(--status-leakage)', color: '#fff', marginLeft: '6px' }}>
                 {trendData.summary.leakageCount}
               </span>
             ) : null}
           </button>
           <button
+            id="overkill-tab-systems"
             type="button"
             role="tab"
+            aria-selected={activeView === 'systems'}
+            tabIndex={activeView === 'systems' ? 0 : -1}
             className={`module-tab-item ${activeView === 'systems' ? 'active' : ''}`}
             onClick={() => setActiveView('systems')}
           >
@@ -1182,14 +1219,14 @@ export function OverkillTab({
               <table className="analytics-data-table" role="table">
                 <thead>
                   <tr>
-                    <th>Defect Family</th>
-                    <th>Total Defects</th>
-                    <th>Real NG</th>
-                    <th>Overkill</th>
-                    <th>Overkill Rate (%)</th>
-                    <th>Active Classifier Rule</th>
-                    <th>Dominant Defects</th>
-                    <th>Mean Confidence</th>
+                    <th scope="col">Defect Family</th>
+                    <th scope="col">Total Defects</th>
+                    <th scope="col">Real NG</th>
+                    <th scope="col">Overkill</th>
+                    <th scope="col">Overkill Rate (%)</th>
+                    <th scope="col">Active Classifier Rule</th>
+                    <th scope="col">Dominant Defects</th>
+                    <th scope="col">Mean Confidence</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1240,14 +1277,14 @@ export function OverkillTab({
               <table className="analytics-data-table" role="table">
                 <thead>
                   <tr>
-                    <th>Defect Name</th>
-                    <th>Family</th>
-                    <th>Total Defects</th>
-                    <th>Real NG</th>
-                    <th>Overkill</th>
-                    <th>Overkill Rate</th>
-                    <th>Rule Code</th>
-                    <th>Evaluation Guidance</th>
+                    <th scope="col">Defect Name</th>
+                    <th scope="col">Family</th>
+                    <th scope="col">Total Defects</th>
+                    <th scope="col">Real NG</th>
+                    <th scope="col">Overkill</th>
+                    <th scope="col">Overkill Rate</th>
+                    <th scope="col">Rule Code</th>
+                    <th scope="col">Evaluation Guidance</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1305,17 +1342,17 @@ export function OverkillTab({
               <table className="analytics-data-table" role="table">
                 <thead>
                   <tr>
-                    <th>Line Code</th>
-                    <th>Machine</th>
-                    <th>Throughput (OK + NG)</th>
-                    <th>OK Units</th>
-                    <th>Station NG</th>
-                    <th>Station NG Rate</th>
-                    <th>Real Defect Detect</th>
-                    <th>Real Defect Rate</th>
-                    <th>Overkill Detect</th>
-                    <th>Overkill Rate</th>
-                    <th>Risk Level</th>
+                    <th scope="col">Line Code</th>
+                    <th scope="col">Machine</th>
+                    <th scope="col">Throughput (OK + NG)</th>
+                    <th scope="col">OK Units</th>
+                    <th scope="col">Station NG</th>
+                    <th scope="col">Station NG Rate</th>
+                    <th scope="col">Real Defect Detect</th>
+                    <th scope="col">Real Defect Rate</th>
+                    <th scope="col">Overkill Detect</th>
+                    <th scope="col">Overkill Rate</th>
+                    <th scope="col">Risk Level</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1500,22 +1537,22 @@ export function OverkillTab({
               <table className="analytics-data-table" role="table">
                 <thead>
                   <tr>
-                    <th>Line Code</th>
-                    <th>Machine</th>
-                    <th>Throughput (OK + NG)</th>
-                    <th>OK Units</th>
-                    <th>Station NG</th>
-                    <th>Station NG Rate (%)</th>
-                    <th>Real Defect Detect</th>
-                    <th>Real Defect Rate (%)</th>
-                    <th>Overkill Detect</th>
-                    <th>Overkill Rate (%)</th>
-                    <th>Unclassified (N/A)</th>
-                    <th>Overkill / NG (%)</th>
-                    <th>Defect Escapes</th>
-                    <th>Risk Level</th>
-                    <th>Assessment & Guidance</th>
-                    <th>Action</th>
+                    <th scope="col">Line Code</th>
+                    <th scope="col">Machine</th>
+                    <th scope="col">Throughput (OK + NG)</th>
+                    <th scope="col">OK Units</th>
+                    <th scope="col">Station NG</th>
+                    <th scope="col">Station NG Rate (%)</th>
+                    <th scope="col">Real Defect Detect</th>
+                    <th scope="col">Real Defect Rate (%)</th>
+                    <th scope="col">Overkill Detect</th>
+                    <th scope="col">Overkill Rate (%)</th>
+                    <th scope="col">Unclassified (N/A)</th>
+                    <th scope="col">Overkill / NG (%)</th>
+                    <th scope="col">Defect Escapes</th>
+                    <th scope="col">Risk Level</th>
+                    <th scope="col">Assessment & Guidance</th>
+                    <th scope="col">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1888,7 +1925,7 @@ export function OverkillTab({
             </div>
 
             <DataTable
-              eyebrow="GET /verification/anomaly-thumbnails?category=Leakage"
+              eyebrow="LEAKAGE VISUAL EVIDENCE"
               title="Leakage Records"
               columns={['Key ID', 'Station Judgment', 'Rule Verdict', 'Product Defect', 'Defect Record', 'Family', 'Severity', 'Inspected Time', 'Reason']}
               rows={thumbnailItems
@@ -1992,7 +2029,7 @@ export function OverkillTab({
           <Pagination page={paged.page} totalPages={paged.totalPages} totalCount={paged.totalCount} onPage={setPage} />
 
           <DataTable
-            eyebrow="GET /products/overkill-candidates"
+            eyebrow="SUSPECT CANDIDATES"
             title="Overkill Candidate List (Station NG with clean defect tables)"
             columns={['Key ID', 'Judge', 'Zone', 'Defect Name', 'Panel judge', 'Machine', 'Line', 'Inspection Time']}
             status={analysisError ? 'error' : busy && !analysis ? 'loading' : 'ready'}

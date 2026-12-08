@@ -25,7 +25,7 @@ type IngestionMode = 'paste' | 'csv'
 export function LeakageOpsTab({ onNotice }: { onNotice: (notice: Notice) => void }) {
   // Ingestion Mode State
   const [mode, setMode] = useState<IngestionMode>('paste')
-  const [pasteText, setPasteText] = useState(SAMPLE_PASTE)
+  const [pasteText, setPasteText] = useState('')
   const [pasteBatchName, setPasteBatchName] = useState('')
   const [pasteDefaultLine, setPasteDefaultLine] = useState('')
 
@@ -569,7 +569,7 @@ export function LeakageOpsTab({ onNotice }: { onNotice: (notice: Notice) => void
               <div className="actions">
                 <button
                   type="button"
-                  disabled={busy || !pasteText.trim()}
+                  disabled={busy || parsedPasteStats.total === 0}
                   onClick={() => void handleEnqueuePaste()}
                 >
                   <Icon name="import" className="icon inline-icon" />Save to Database as Pending ({parsedPasteStats.total} items)
@@ -577,10 +577,20 @@ export function LeakageOpsTab({ onNotice }: { onNotice: (notice: Notice) => void
                 <button
                   type="button"
                   className="ghost-button"
+                  disabled={!pasteText}
                   onClick={() => setPasteText('')}
                 >
                   Clear Text
                 </button>
+                {import.meta.env.DEV ? (
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    onClick={() => setPasteText(SAMPLE_PASTE)}
+                  >
+                    Load Sample IDs (Dev)
+                  </button>
+                ) : null}
               </div>
             </div>
           ) : (
@@ -668,9 +678,9 @@ export function LeakageOpsTab({ onNotice }: { onNotice: (notice: Notice) => void
                   <table className="mini-preview-table w-full">
                     <thead>
                       <tr>
-                        <th>#</th>
-                        <th>Product ID</th>
-                        <th>Line Code</th>
+                        <th scope="col">#</th>
+                        <th scope="col">Product ID</th>
+                        <th scope="col">Line Code</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -841,12 +851,14 @@ export function LeakageOpsTab({ onNotice }: { onNotice: (notice: Notice) => void
             >
               <Icon name="refresh" className="icon inline-icon" />Retry Failed / Not Found
             </button>
-            <Button variant="danger" disabled={busy || isProcessing} onClick={() => void handleClear(true)}>
-              Clear Completed
-            </Button>
-            <Button variant="danger" disabled={busy || isProcessing} onClick={() => void handleClear(false)}>
-              Clear Queue
-            </Button>
+            <span className="danger-actions-group">
+              <Button variant="danger" disabled={busy || isProcessing} onClick={() => void handleClear(true)}>
+                Clear Completed
+              </Button>
+              <Button variant="danger" disabled={busy || isProcessing} onClick={() => void handleClear(false)}>
+                Clear Queue
+              </Button>
+            </span>
           </div>
         </div>
 
@@ -1052,28 +1064,74 @@ export function LeakageOpsTab({ onNotice }: { onNotice: (notice: Notice) => void
           <div className="tab-stack">
             {/* Anomaly Assessment Banner */}
             {activeItemDetail.queueItem.isLeakageSuspect ? (
-              <div
-                className="text-ng"
-                style={{
-                  background: 'var(--status-ng-bg)',
-                  border: '2px solid var(--status-ng-border)',
-                  borderRadius: 10,
-                  padding: 14,
-                }}
-              >
-                <div className="hstack gap-md" style={{ marginBottom: 4 }}>
-                  <span style={{ fontSize: 20 }}><Icon name="warning" className="icon inline-icon" /></span>
-                  <strong style={{ fontSize: 15 }}>CRITICAL ESCAPE RISK (LEAKAGE DETECTED)</strong>
-                </div>
-                <p className="m-0 text-sm">
-                  This product was recorded as <strong>{activeItemDetail.queueItem.stationJudge || 'PASS/OK'}</strong> at the vision inspection station, but remote defect tables contain <strong>{activeItemDetail.defects.length} defect row(s)</strong>.
-                  Anomaly Score: <strong>{activeItemDetail.queueItem.anomalyScore.toFixed(2)}</strong>.
-                </p>
-                {activeItemDetail.queueItem.errorMessage ? (
-                  <p className="text-xs text-ng" style={{ margin: '6px 0 0' }}>
-                    Note: {activeItemDetail.queueItem.errorMessage}
+              <div className="leakage-containment-alert" role="alert">
+                <div>
+                  <div className="hstack gap-md" style={{ marginBottom: 4 }}>
+                    <Icon name="warning" className="icon inline-icon" />
+                    <strong style={{ fontSize: 15 }}>CRITICAL ESCAPE RISK (LEAKAGE DETECTED)</strong>
+                  </div>
+                  <p className="m-0 text-sm">
+                    This product was recorded as <strong>{activeItemDetail.queueItem.stationJudge || 'PASS/OK'}</strong> at the vision inspection station, but remote defect tables contain <strong>{activeItemDetail.defects.length} defect row(s)</strong>.
+                    Anomaly Score: <strong>{activeItemDetail.queueItem.anomalyScore.toFixed(2)}</strong>.
                   </p>
-                ) : null}
+                  {activeItemDetail.queueItem.errorMessage ? (
+                    <p className="text-xs" style={{ margin: '6px 0 0' }}>
+                      Note: {activeItemDetail.queueItem.errorMessage}
+                    </p>
+                  ) : null}
+                </div>
+                <div className="actions">
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    className="danger-solid"
+                    onClick={() => {
+                      const item = activeItemDetail.queueItem
+                      const defectNames = activeItemDetail.defects.map((d) => d.defectName || 'Unknown').join('; ')
+                      const csvCell = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`
+                      const csv = [
+                        ['ProductId', 'LineCode', 'StationJudge', 'DefectCount', 'AnomalyScore', 'ResolvedFkId', 'Defects', 'ExportedAt'].join(','),
+                        [
+                          item.productId,
+                          item.lineCode || 'ALL',
+                          item.stationJudge || 'OK',
+                          activeItemDetail.defects.length,
+                          item.anomalyScore.toFixed(2),
+                          item.resolvedFkId || '',
+                          defectNames,
+                          new Date().toISOString(),
+                        ]
+                          .map(csvCell)
+                          .join(','),
+                      ].join('\n')
+                      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+                      const url = URL.createObjectURL(blob)
+                      const a = document.createElement('a')
+                      a.href = url
+                      a.download = `leakage-containment-${item.productId.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`
+                      a.click()
+                      URL.revokeObjectURL(url)
+                      onNotice({ tone: 'success', message: `Exported containment CSV for ${item.productId}.` })
+                    }}
+                  >
+                    <Icon name="download" className="icon inline-icon" />Export Containment CSV
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      const item = activeItemDetail.queueItem
+                      const defectNames = [...new Set(activeItemDetail.defects.map((d) => d.defectName || 'Unknown'))].join(', ')
+                      const summary = `[LEAKAGE ESCAPE] Product: ${item.productId} | Line: ${item.lineCode || 'ALL'} | Station Judge: ${item.stationJudge || 'OK'} | Defects (${activeItemDetail.defects.length}): ${defectNames || 'N/A'} | Score: ${item.anomalyScore.toFixed(2)}`
+                      void navigator.clipboard
+                        ?.writeText(summary)
+                        .then(() => onNotice({ tone: 'success', message: 'Copied QA escalation summary to clipboard.' }))
+                        .catch(() => onNotice({ tone: 'error', message: 'Clipboard access was blocked by the browser.' }))
+                    }}
+                  >
+                    <Icon name="clipboard" className="icon inline-icon" />Copy QA Escalation Summary
+                  </Button>
+                </div>
               </div>
             ) : activeItemDetail.queueItem.status === 'Completed' ? (
               <div
@@ -1221,8 +1279,7 @@ export function LeakageOpsTab({ onNotice }: { onNotice: (notice: Notice) => void
                   <span className="text-soft text-xs">Defect Image Zoom</span>
                   <button
                     type="button"
-                    className="ghost-button"
-                    style={{ color: '#fff', padding: '2px 8px' }}
+                    className="ghost-button compact"
                     onClick={() => setZoomedImageUri(null)}
                   >
                     <Icon name="close" className="icon inline-icon" />Close Preview

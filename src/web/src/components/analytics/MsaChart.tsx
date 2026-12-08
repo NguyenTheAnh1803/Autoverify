@@ -156,13 +156,13 @@ export const MsaChart: React.FC<MsaChartProps> = ({ result }) => {
           <table className="analytics-data-table" role="table">
             <thead>
               <tr>
-                <th>Source of Variation</th>
-                <th className="num">DF</th>
-                <th className="num">Sum of Squares (SS)</th>
-                <th className="num">Mean Square (MS)</th>
-                <th className="num">F-Statistic</th>
-                <th className="num">P-Value</th>
-                <th>Interpretation</th>
+                <th scope="col">Source of Variation</th>
+                <th scope="col" className="num">DF</th>
+                <th scope="col" className="num">Sum of Squares (SS)</th>
+                <th scope="col" className="num">Mean Square (MS)</th>
+                <th scope="col" className="num">F-Statistic</th>
+                <th scope="col" className="num">P-Value</th>
+                <th scope="col">Interpretation</th>
               </tr>
             </thead>
             <tbody>

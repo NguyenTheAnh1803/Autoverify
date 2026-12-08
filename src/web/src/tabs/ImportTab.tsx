@@ -324,11 +324,11 @@ export function ImportTab({ onNotice }: { onNotice: (notice: Notice) => void }) 
                 <table className="mini-preview-table">
                   <thead>
                     <tr>
-                      <th>Row</th>
-                      <th>ID</th>
-                      <th>Line</th>
-                      <th>Mapping</th>
-                      <th>Status</th>
+                      <th scope="col">Row</th>
+                      <th scope="col">ID</th>
+                      <th scope="col">Line</th>
+                      <th scope="col">Mapping</th>
+                      <th scope="col">Status</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -397,7 +397,7 @@ export function ImportTab({ onNotice }: { onNotice: (notice: Notice) => void }) 
       ) : null}
 
       <DataTable
-        eyebrow="GET /scan-lists"
+        eyebrow="SAVED SCAN LISTS"
         title="Saved scan lists"
         columns={['Name', 'Category', 'Machine', 'Line', 'Accepted', 'Rejected', 'Created']}
         rows={pagedLists.items.map((list) => ({
@@ -415,7 +415,7 @@ export function ImportTab({ onNotice }: { onNotice: (notice: Notice) => void }) 
       />
       <Pagination page={pagedLists.page} totalPages={pagedLists.totalPages} totalCount={pagedLists.totalCount} onPage={setListPage} />
 
-      <Modal title="Create scan list" description="POST /scan-lists" open={createOpen} onClose={() => setCreateOpen(false)}>
+      <Modal title="Create scan list" description="Save the validated product IDs as a reusable scan list" open={createOpen} onClose={() => setCreateOpen(false)}>
         <form className="modal-form" onSubmit={(event) => void createList(event)}>
           <Field label="List name" required>
             <input name="name" value={listName} onChange={(event) => setListName(event.target.value)} required />

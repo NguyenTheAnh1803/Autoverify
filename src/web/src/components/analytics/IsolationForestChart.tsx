@@ -360,13 +360,13 @@ export const IsolationForestChart: React.FC<IsolationForestChartProps> = ({
           <table className="analytics-data-table">
             <thead>
               <tr>
-                <th>Rank</th>
-                <th>Grid Row</th>
-                <th>Anomaly Score</th>
-                <th>Key / ID</th>
-                <th>Line / Machine / Station</th>
-                <th>Top Contributing Features</th>
-                <th>Action</th>
+                <th scope="col">Rank</th>
+                <th scope="col">Grid Row</th>
+                <th scope="col">Anomaly Score</th>
+                <th scope="col">Key / ID</th>
+                <th scope="col">Line / Machine / Station</th>
+                <th scope="col">Top Contributing Features</th>
+                <th scope="col">Action</th>
               </tr>
             </thead>
             <tbody>

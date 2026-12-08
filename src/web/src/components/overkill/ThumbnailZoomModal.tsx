@@ -102,7 +102,7 @@ export function ThumbnailZoomModal({
               cursor: 'pointer',
               border: zoomVp === 'original' ? '1.5px solid var(--status-real-border)' : '1px solid var(--status-real-border)',
               background: zoomVp === 'original' ? 'var(--status-real)' : 'var(--status-real-bg)',
-              color: '#fff',
+              color: zoomVp === 'original' ? '#fff' : 'var(--status-real-text)',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '5px',

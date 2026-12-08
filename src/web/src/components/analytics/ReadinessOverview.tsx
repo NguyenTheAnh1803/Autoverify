@@ -189,14 +189,14 @@ export const ReadinessOverview: React.FC<ReadinessOverviewProps> = ({
             <table className="analytics-data-table" role="table">
               <thead>
                 <tr>
-                  <th>Feature Name</th>
-                  <th className="num">Count</th>
-                  <th className="num">Missing Count</th>
-                  <th className="num">Missing %</th>
-                  <th className="num">Min</th>
-                  <th className="num">Max</th>
-                  <th className="num">Mean</th>
-                  <th className="num">StdDev (σ)</th>
+                  <th scope="col">Feature Name</th>
+                  <th scope="col" className="num">Count</th>
+                  <th scope="col" className="num">Missing Count</th>
+                  <th scope="col" className="num">Missing %</th>
+                  <th scope="col" className="num">Min</th>
+                  <th scope="col" className="num">Max</th>
+                  <th scope="col" className="num">Mean</th>
+                  <th scope="col" className="num">StdDev (σ)</th>
                 </tr>
               </thead>
               <tbody>

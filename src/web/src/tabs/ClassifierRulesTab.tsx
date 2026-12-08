@@ -322,13 +322,13 @@ export function ClassifierRulesTab({ onNotice }: { onNotice: (notice: Notice) =>
           <table className="analytics-data-table" role="table">
             <thead>
               <tr>
-                <th style={{ width: '80px' }}>Priority</th>
-                <th>Rule Code / Name</th>
-                <th>Family / Class</th>
-                <th>Defect Type ID</th>
-                <th>Script Status</th>
-                <th>Updated</th>
-                <th className="text-right" style={{ width: '220px' }}>Actions</th>
+                <th scope="col" style={{ width: '80px' }}>Priority</th>
+                <th scope="col">Rule Code / Name</th>
+                <th scope="col">Family / Class</th>
+                <th scope="col">Defect Type ID</th>
+                <th scope="col">Script Status</th>
+                <th scope="col">Updated</th>
+                <th scope="col" className="text-right" style={{ width: '220px' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
