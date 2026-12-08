@@ -9,7 +9,7 @@ export function Icon({ name, className = 'icon' }: { name: string; className?: s
     dashboard: 'M3 3h7v9H3zm11 0h7v5h-7zm0 9h7v9h-7zM3 16h7v5H3z',
     operations: 'M13 10V3L4 14h7v7l9-11h-7z',
     analysis: 'M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2zm0 0V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v10m-6 0a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2m0 0V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z',
-    settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm7.4 1.5-.9 1.6-1.8-.4a7 7 0 0 1-1.3.8l-.3 1.8h-1.8l-.3-1.8a7 7 0 0 1-1.3-.8l-1.8.4-.9-1.6 1.5-1.1a7 7 0 0 1 0-1.6l-1.5-1.1.9-1.6 1.8.4a7 7 0 0 1 1.3-.8l.3-1.8h1.8l.3 1.8a7 7 0 0 1 1.3.8l1.8-.4.9 1.6-1.5 1.1a7 7 0 0 1 0 1.6l1.5 1.1z',
+    settings: 'M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1M15 4v4M9 10v4M17 16v4',
     import: 'M12 3v12m0 0-4-4m4 4 4-4M5 21h14',
     scans: 'M4 6h16M4 12h10M4 18h7M17 15l2 2 4-4',
     products: 'M4 7h16v12H4zM8 7V5h8v2',
@@ -368,9 +368,9 @@ export function Pagination({
         <span
           className="tag-badge text-xs font-semibold"
           style={{
-            background: '#eff6ff',
-            color: '#1d4ed8',
-            borderColor: '#bfdbfe',
+            background: '#f3f4f6',
+            color: '#1c1e22',
+            borderColor: '#d7d9dd',
           }}
           title="Latest data always displayed on first page"
         >
@@ -793,12 +793,12 @@ export function ImageViewer({
       <div
         className="hstack"
         style={{
-          background: '#020617',
+          background: '#0d0f13',
           borderRadius: '8px',
           padding: '24px',
           justifyContent: 'center',
           minHeight: '280px',
-          color: '#64748b',
+          color: '#65686c',
         }}
       >
         Original image file not found or not yet crawled.
@@ -814,7 +814,7 @@ export function ImageViewer({
         right: 0,
         bottom: 0,
         zIndex: 99999,
-        background: '#020617',
+        background: '#0d0f13',
         display: 'flex',
         flexDirection: 'column',
       }
@@ -822,7 +822,7 @@ export function ImageViewer({
         borderRadius: '8px',
         overflow: 'hidden',
         border: '1px solid rgba(255,255,255,0.1)',
-        background: '#020617',
+        background: '#0d0f13',
         display: 'flex',
         flexDirection: 'column',
       }
@@ -879,9 +879,9 @@ export function ImageViewer({
                   fontWeight: isCurrent ? 700 : 500,
                   fontSize: '11px',
                   borderRadius: '4px',
-                  border: isCurrent ? '1px solid #3b82f6' : '1px solid rgba(255,255,255,0.12)',
-                  background: isCurrent ? '#1d4ed8' : 'rgba(255,255,255,0.06)',
-                  color: isCurrent ? '#ffffff' : '#94a3b8',
+                  border: isCurrent ? '1px solid #1c1e22' : '1px solid rgba(255,255,255,0.12)',
+                  background: isCurrent ? '#1c1e22' : 'rgba(255,255,255,0.06)',
+                  color: isCurrent ? '#ffffff' : '#9c9ea2',
                   cursor: 'pointer',
                 }}
                 title={`Set zoom to ${level * 100}%`}
@@ -902,7 +902,7 @@ export function ImageViewer({
             <Icon name="refresh" className="icon inline-icon" />Reset
           </button>
 
-          <span className="text-xs font-mono font-bold" style={{ color: scale > 5 ? '#38bdf8' : '#e2e8f0', marginLeft: '6px' }}>
+          <span className="text-xs font-mono font-bold" style={{ color: scale > 5 ? '#bbbec2' : '#e4e5e7', marginLeft: '6px' }}>
             {Math.round(scale * 100)}%
           </span>
 
@@ -917,9 +917,9 @@ export function ImageViewer({
               marginLeft: '8px',
               fontSize: '11px',
               borderRadius: '4px',
-              border: crispMode ? '1px solid #10b981' : '1px solid rgba(255,255,255,0.12)',
-              background: crispMode ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255,255,255,0.04)',
-              color: crispMode ? '#34d399' : '#64748b',
+              border: crispMode ? '1px solid #018557' : '1px solid rgba(255,255,255,0.12)',
+              background: crispMode ? 'rgba(1,133,87,0.2)' : 'rgba(255,255,255,0.04)',
+              color: crispMode ? '#018557' : '#65686c',
               cursor: 'pointer',
             }}
             title={crispMode ? 'Pixelated rendering ON (Clear individual pixel boundaries for defect analysis)' : 'Smooth rendering ON (Bilinear filtering)'}
@@ -936,7 +936,7 @@ export function ImageViewer({
             onClick={() => setIsFullscreen((prev) => !prev)}
             aria-pressed={isFullscreen}
             title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'Expand to Fullscreen for micro inspection'}
-            style={{ padding: '4px 10px', background: isFullscreen ? '#334155' : undefined }}
+            style={{ padding: '4px 10px', background: isFullscreen ? '#383b3f' : undefined }}
           >
             <Icon name="external" className="icon inline-icon" />{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
           </button>
@@ -945,7 +945,7 @@ export function ImageViewer({
             className="primary compact text-xs font-semibold"
             onClick={() => void handleSaveImage()}
             title="Save image to computer"
-            style={{ background: '#0369a1', padding: '4px 12px' }}
+            style={{ background: '#1c1e22', padding: '4px 12px' }}
           >
             <Icon name="save" className="icon inline-icon" />Save Image
           </button>
@@ -1003,12 +1003,12 @@ export function ImageViewer({
             position: 'absolute',
             bottom: '10px',
             right: '12px',
-            background: 'rgba(15, 23, 42, 0.75)',
+            background: 'rgba(28,30,34,0.75)',
             backdropFilter: 'blur(4px)',
             borderRadius: '6px',
             padding: '3px 9px',
             fontSize: '11px',
-            color: '#cbd5e1',
+            color: '#d7d9dd',
             pointerEvents: 'none',
             border: '1px solid rgba(255,255,255,0.1)',
           }}
@@ -1238,31 +1238,31 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
   return (
     <div className="defect-feature-inspector vstack gap-lg">
       {/* 1. Defect & Spec Context Card */}
-      <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px 14px' }}>
+      <div style={{ background: '#f8f9fb', border: '1px solid #e4e5e7', borderRadius: '8px', padding: '10px 14px' }}>
         <div className="hstack justify-between flex-wrap gap-md">
           <div className="hstack gap-md">
-            <strong style={{ fontSize: '15px', color: '#0f172a' }}>{defect.defectName}</strong>
+            <strong style={{ fontSize: '15px', color: '#1c1e22' }}>{defect.defectName}</strong>
             {defect.judge && <JudgeBadge value={defect.judge} />}
             {defect.severity && <StatusPill value={defect.severity} />}
             {defect.defectTable && <span className="tag-badge">Table: {defect.defectTable}</span>}
             {defect.modelCode && (
-              <span className="tag-badge font-semibold" style={{ background: '#f0fdf4', color: '#166534', borderColor: '#bbf7d0' }}>
+              <span className="tag-badge font-semibold" style={{ background: '#ebfaf1', color: '#046c46', borderColor: '#bbe5cd' }}>
                 Model: {defect.modelCode}
               </span>
             )}
           </div>
           <div className="hstack gap-sm flex-wrap">
             {defect.priority != null && (
-              <span className="clean-pill font-semibold" style={{ background: '#fef3c7', color: '#92400e' }}>
+              <span className="clean-pill font-semibold" style={{ background: '#fef4e9', color: '#804e00' }}>
                 Priority: {defect.priority}
               </span>
             )}
             {defect.featureUrl?.includes('#') ? (
-              <span className="tag-badge font-semibold" style={{ background: '#f5f3ff', color: '#6d28d9', borderColor: '#ddd6fe' }}>
+              <span className="tag-badge font-semibold" style={{ background: '#f8f3ff', color: '#6a488e', borderColor: '#e1d1f7' }}>
                 <Icon name="package" className="icon inline-icon" />Unified Defect Pack
               </span>
             ) : (defect.featureUrl || defect.imageUrl) ? (
-              <span className="tag-badge font-semibold" style={{ background: '#e0f2fe', color: '#0369a1', borderColor: '#bae6fd' }}>
+              <span className="tag-badge font-semibold" style={{ background: '#eeeff1', color: '#1c1e22', borderColor: '#d7d9dd' }}>
                 <Icon name="leakage" className="icon inline-icon" />SeaweedFS Offloaded
               </span>
             ) : null}
@@ -1271,11 +1271,11 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
 
         {/* Defect Thumbnail & Multi-VP Image Crawler Section */}
         {(defect.imageUri || defect.imageUrl) && (
-          <div className="vstack" style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '12px', marginTop: '10px', gap: '10px' }}>
+          <div className="vstack" style={{ background: '#ffffff', border: '1px solid #d7d9dd', borderRadius: '8px', padding: '12px', marginTop: '10px', gap: '10px' }}>
             {/* VP Navigation Bar: VP0 (Default) + Path Original + VP 1, 2, 3, 4 */}
-            <div className="hstack justify-between flex-wrap gap-md" style={{ borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
+            <div className="hstack justify-between flex-wrap gap-md" style={{ borderBottom: '1px solid #e4e5e7', paddingBottom: '8px' }}>
               <div className="hstack gap-sm flex-wrap">
-                <span className="text-xs font-bold" style={{ color: '#475569', marginRight: '2px' }}>Camera Angle:</span>
+                <span className="text-xs font-bold" style={{ color: '#4d5054', marginRight: '2px' }}>Camera Angle:</span>
 
                 {/* Real VP button */}
                 <button
@@ -1287,13 +1287,13 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                     padding: '3px 12px',
                     borderRadius: '6px',
                     cursor: 'pointer',
-                    border: selectedVp === 'original' ? '1.5px solid #7c3aed' : '1px solid #c4b5fd',
-                    background: selectedVp === 'original' ? '#7c3aed' : '#f5f3ff',
-                    color: selectedVp === 'original' ? '#ffffff' : '#6d28d9',
+                    border: selectedVp === 'original' ? '1.5px solid #815baa' : '1px solid #e1d1f7',
+                    background: selectedVp === 'original' ? '#815baa' : '#f8f3ff',
+                    color: selectedVp === 'original' ? '#ffffff' : '#6a488e',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '5px',
-                    boxShadow: selectedVp === 'original' ? '0 1px 3px rgba(124, 58, 237, 0.3)' : 'none',
+                    boxShadow: selectedVp === 'original' ? '0 1px 3px rgba(129,91,170,0.3)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                   title={`Load original VP from image_path (VP${originalVp})`}
@@ -1302,13 +1302,13 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                   {loadingVp === 'original' ? (
                     <span className="text-xs"><Icon name="clock" className="icon inline-icon" /></span>
                   ) : vpImages.original ? (
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: selectedVp === 'original' ? '#4ade80' : '#16a34a', display: 'inline-block' }} title="Image loaded" />
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: selectedVp === 'original' ? '#bbe5cd' : '#018557', display: 'inline-block' }} title="Image loaded" />
                   ) : (
                     <span className="text-xs"><Icon name="operations" className="icon inline-icon" /></span>
                   )}
                 </button>
 
-                <span style={{ width: '1px', height: '18px', background: '#cbd5e1', margin: '0 2px' }} />
+                <span style={{ width: '1px', height: '18px', background: '#d7d9dd', margin: '0 2px' }} />
 
                 {/* Individual VPs */}
                 {['0', '1', '2', '3', '4'].map((vp) => {
@@ -1328,9 +1328,9 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                         fontWeight: isSelected ? 700 : 500,
                         borderRadius: '6px',
                         cursor: 'pointer',
-                        border: isSelected ? '1.5px solid #2563eb' : isOriginal ? '1px dashed #a78bfa' : '1px solid #cbd5e1',
-                        background: isSelected ? '#eff6ff' : isOriginal ? '#faf5ff' : '#f8fafc',
-                        color: isSelected ? '#1d4ed8' : isOriginal ? '#7c3aed' : '#475569',
+                        border: isSelected ? '1.5px solid #1c1e22' : isOriginal ? '1px dashed #815baa' : '1px solid #d7d9dd',
+                        background: isSelected ? '#f3f4f6' : isOriginal ? '#f8f9fb' : '#f8f9fb',
+                        color: isSelected ? '#1c1e22' : isOriginal ? '#815baa' : '#4d5054',
                         display: 'inline-flex',
                         alignItems: 'center',
                         transition: 'all 0.15s ease',
@@ -1339,11 +1339,11 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                     >
                       <span>{vp === '0' ? 'VP0 (Default)' : isOriginal ? `VP${vp} (Path Angle)` : `VP${vp}`}</span>
                       {isLoading ? (
-                        <span className="text-xs" style={{ color: '#2563eb' }}><Icon name="clock" className="icon inline-icon" /></span>
+                        <span className="text-xs" style={{ color: '#1c1e22' }}><Icon name="clock" className="icon inline-icon" /></span>
                       ) : isLoaded ? (
-                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#16a34a', display: 'inline-block' }} title="Image loaded" />
+                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#018557', display: 'inline-block' }} title="Image loaded" />
                       ) : (
-                        <span className="text-xs" style={{ color: '#94a3b8' }}><Icon name="operations" className="icon inline-icon" /></span>
+                        <span className="text-xs" style={{ color: '#9c9ea2' }}><Icon name="operations" className="icon inline-icon" /></span>
                       )}
                     </button>
                   )
@@ -1354,7 +1354,7 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                 <button
                   type="button"
                   className="secondary compact text-xs"
-                  style={{ padding: '3px 8px', background: '#f1f5f9', borderColor: '#cbd5e1', color: '#334155' }}
+                  style={{ padding: '3px 8px', background: '#f3f4f6', borderColor: '#d7d9dd', color: '#383b3f' }}
                   disabled={crawling || loadingVp !== null}
                   onClick={() => void handleForceRefreshVp()}
                   title="Re-crawl image from PC API for selected VP"
@@ -1371,11 +1371,11 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                 style={{
                   width: '130px',
                   height: '105px',
-                  background: '#090d16',
+                  background: '#0d0f13',
                   borderRadius: '6px',
                   overflow: 'hidden',
                   justifyContent: 'center',
-                  border: '1px solid #334155',
+                  border: '1px solid #383b3f',
                   flexShrink: 0,
                   position: 'relative',
                   cursor: currentImgSrc ? 'pointer' : 'default',
@@ -1384,9 +1384,9 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                 title={currentImgSrc ? 'Click to enlarge image' : 'No image available'}
               >
                 {loadingVp === selectedVp ? (
-                  <div className="text-xs" style={{ color: '#60a5fa', textAlign: 'center', padding: '6px' }}>
+                  <div className="text-xs" style={{ color: '#9c9ea2', textAlign: 'center', padding: '6px' }}>
                     <div><Icon name="clock" className="icon inline-icon" />Loading...</div>
-                    <div className="text-xs" style={{ color: '#94a3b8' }}>VP{selectedVp} from PC</div>
+                    <div className="text-xs" style={{ color: '#9c9ea2' }}>VP{selectedVp} from PC</div>
                   </div>
                 ) : currentImgSrc ? (
                   <>
@@ -1400,30 +1400,30 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                     </span>
                   </>
                 ) : (
-                  <div className="text-xs" style={{ color: '#64748b', textAlign: 'center', padding: '4px' }}>
+                  <div className="text-xs" style={{ color: '#65686c', textAlign: 'center', padding: '4px' }}>
                     <div>VP{selectedVp} not loaded</div>
-                    <div className="text-xs" style={{ color: '#3b82f6', marginTop: '2px' }}>Click to load</div>
+                    <div className="text-xs" style={{ color: '#1c1e22', marginTop: '2px' }}>Click to load</div>
                   </div>
                 )}
               </div>
 
               <div style={{ flex: 1, minWidth: '220px' }}>
                 <div className="hstack justify-between flex-wrap gap-sm">
-                  <span className="text-xs font-bold" style={{ color: '#334155' }}>
-                    <Icon name="image" className="icon inline-icon" />Image Path (PC) & Active Angle: <span style={{ color: '#2563eb' }}>VP{selectedVp}</span>
+                  <span className="text-xs font-bold" style={{ color: '#383b3f' }}>
+                    <Icon name="image" className="icon inline-icon" />Image Path (PC) & Active Angle: <span style={{ color: '#1c1e22' }}>VP{selectedVp}</span>
                   </span>
                   {currentImgSrc && (
                     <button
                       type="button"
                       className="compact text-xs"
-                      style={{ padding: '2px 6px', background: '#f8fafc', border: '1px solid #cbd5e1', cursor: 'pointer' }}
+                      style={{ padding: '2px 6px', background: '#f8f9fb', border: '1px solid #d7d9dd', cursor: 'pointer' }}
                       onClick={() => setImageZoomed(true)}
                     >
                       <Icon name="search" className="icon inline-icon" />Enlarge Image
                     </button>
                   )}
                 </div>
-                <code className="text-xs" style={{ display: 'block', margin: '4px 0', color: '#1e293b', background: '#f1f5f9', padding: '4px 8px', borderRadius: '4px', wordBreak: 'break-all' }}>
+                <code className="text-xs" style={{ display: 'block', margin: '4px 0', color: '#292b2f', background: '#f3f4f6', padding: '4px 8px', borderRadius: '4px', wordBreak: 'break-all' }}>
                   {defect.imageUri || defect.imageUrl || 'No image_path recorded'}
                 </code>
                 {crawlNotice && (
@@ -1469,11 +1469,11 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
 
         {/* Hyperlinks & Image Bar */}
         {(defect.featureUrl || defect.customFeatureUrl || defect.imageUrl) && (
-          <div className="mt-2 text-xs" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', padding: '6px 10px', background: '#ffffff', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
+          <div className="mt-2 text-xs" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', padding: '6px 10px', background: '#ffffff', borderRadius: '6px', border: '1px solid #e4e5e7' }}>
             {defect.featureUrl && (
               <div>
                 <span className="muted">Feature SeaweedFS: </span>
-                <a href={defect.featureUrl} target="_blank" rel="noreferrer" style={{ color: '#0369a1', textDecoration: 'underline' }}>
+                <a href={defect.featureUrl} target="_blank" rel="noreferrer" style={{ color: '#1c1e22', textDecoration: 'underline' }}>
                   {defect.featureUrl.length > 50 ? defect.featureUrl.slice(0, 48) + '...' : defect.featureUrl}
                 </a>
                 <a
@@ -1481,7 +1481,7 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                   href={storageApi.defectFileUrl(defect.id, 'feature')}
                   target="_blank"
                   rel="noreferrer"
-                  style={{ marginLeft: '6px', color: '#0369a1', textDecoration: 'underline' }}
+                  style={{ marginLeft: '6px', color: '#1c1e22', textDecoration: 'underline' }}
                   title="Stream & decompress on-demand"
                 >
                   [Stream File]
@@ -1491,7 +1491,7 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
             {defect.customFeatureUrl && (
               <div>
                 <span className="muted">Custom Feature: </span>
-                <a href={defect.customFeatureUrl} target="_blank" rel="noreferrer" style={{ color: '#0369a1', textDecoration: 'underline' }}>
+                <a href={defect.customFeatureUrl} target="_blank" rel="noreferrer" style={{ color: '#1c1e22', textDecoration: 'underline' }}>
                   {defect.customFeatureUrl.length > 50 ? defect.customFeatureUrl.slice(0, 48) + '...' : defect.customFeatureUrl}
                 </a>
                 <a
@@ -1499,7 +1499,7 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                   href={storageApi.defectFileUrl(defect.id, 'custom')}
                   target="_blank"
                   rel="noreferrer"
-                  style={{ marginLeft: '6px', color: '#0369a1', textDecoration: 'underline' }}
+                  style={{ marginLeft: '6px', color: '#1c1e22', textDecoration: 'underline' }}
                   title="Stream & decompress on-demand"
                 >
                   [Stream File]
@@ -1509,7 +1509,7 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
             {defect.imageUrl && (
               <div>
                 <span className="muted">Defect Image: </span>
-                <a className="font-semibold" href={defect.imageUrl} target="_blank" rel="noreferrer" style={{ color: '#16a34a', textDecoration: 'underline' }}>
+                <a className="font-semibold" href={defect.imageUrl} target="_blank" rel="noreferrer" style={{ color: '#018557', textDecoration: 'underline' }}>
                   <Icon name="image" className="icon inline-icon" />View Photo in SeaweedFS
                 </a>
                 <a
@@ -1517,7 +1517,7 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                   href={storageApi.defectImagesUrl(defect.id)}
                   target="_blank"
                   rel="noreferrer"
-                  style={{ marginLeft: '6px', color: '#047857', textDecoration: 'underline' }}
+                  style={{ marginLeft: '6px', color: '#018557', textDecoration: 'underline' }}
                   title="Stream image binary on-demand"
                 >
                   [Stream Image]
@@ -1532,7 +1532,7 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                   href={storageApi.productDefectPackUrl(defect.keyId)}
                   target="_blank"
                   rel="noreferrer"
-                  style={{ color: '#7c3aed', textDecoration: 'underline' }}
+                  style={{ color: '#815baa', textDecoration: 'underline' }}
                   title="Stream & decompress unified defect pack for this Product ID"
                 >
                   <Icon name="package" className="icon inline-icon" />[All Defects Pack JSON]
@@ -1546,7 +1546,7 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
           {defect.reason && (
             <div>
               <span className="muted">Reason: </span>
-              <strong style={{ color: '#dc2626' }}>{defect.reason}</strong>
+              <strong style={{ color: '#ad4f44' }}>{defect.reason}</strong>
             </div>
           )}
           {defect.specName && (
@@ -1554,18 +1554,18 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
               <span className="muted">Spec: </span>
               <strong>{defect.specName}</strong>
               {defect.specJudge && (
-                <span className="font-semibold" style={{ marginLeft: '4px', color: defect.specJudge === 'NG' ? '#dc2626' : '#16a34a' }}>
+                <span className="font-semibold" style={{ marginLeft: '4px', color: defect.specJudge === 'NG' ? '#ad4f44' : '#018557' }}>
                   ({defect.specJudge})
                 </span>
               )}
-              {defect.specReason && <span style={{ marginLeft: '4px', color: '#64748b' }}>- {defect.specReason}</span>}
+              {defect.specReason && <span style={{ marginLeft: '4px', color: '#65686c' }}>- {defect.specReason}</span>}
             </div>
           )}
           {defect.eqpName && (
             <div>
               <span className="muted">Equipment: </span>
               <strong>{defect.eqpName}</strong>
-              {defect.emNo && <span style={{ marginLeft: '4px', color: '#64748b' }}>(Station/Op: {defect.emNo})</span>}
+              {defect.emNo && <span style={{ marginLeft: '4px', color: '#65686c' }}>(Station/Op: {defect.emNo})</span>}
             </div>
           )}
           {defect.componentName && (
@@ -1639,8 +1639,8 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                   style={{
                     padding: '4px 10px',
                     fontWeight: activeTab === tab.id ? 700 : 400,
-                    background: activeTab === tab.id ? '#334155' : 'transparent',
-                    color: activeTab === tab.id ? '#f8fafc' : '#94a3b8',
+                    background: activeTab === tab.id ? '#383b3f' : 'transparent',
+                    color: activeTab === tab.id ? '#f8f9fb' : '#9c9ea2',
                     border: 'none',
                     borderRadius: '4px',
                     cursor: 'pointer',
@@ -1659,8 +1659,8 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                 style={{
                   padding: '3px 8px',
                   background: 'rgba(255, 255, 255, 0.1)',
-                  color: '#38bdf8',
-                  border: '1px solid rgba(56, 189, 248, 0.3)',
+                  color: '#bbbec2',
+                  border: '1px solid rgba(187,190,194,0.3)',
                   borderRadius: '4px',
                   cursor: 'pointer',
                 }}
@@ -1671,12 +1671,12 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
           </div>
 
           {!currentJsonText && currentRemoteUrl ? (
-            <div style={{ padding: '24px', textAlign: 'center', background: '#0f172a', borderRadius: '0 0 6px 6px' }}>
-              <p className="text-sm" style={{ color: '#94a3b8', margin: '0 0 12px' }}>
+            <div style={{ padding: '24px', textAlign: 'center', background: '#1c1e22', borderRadius: '0 0 6px 6px' }}>
+              <p className="text-sm" style={{ color: '#9c9ea2', margin: '0 0 12px' }}>
                 This defect payload was offloaded to SeaweedFS (<code>{currentRemoteUrl}</code>) to keep the MariaDB database lean and fast.
               </p>
               {remoteError && (
-                <p className="text-xs" style={{ color: '#f87171', margin: '0 0 12px' }}>
+                <p className="text-xs" style={{ color: '#ad4f44', margin: '0 0 12px' }}>
                   Error: {remoteError}
                 </p>
               )}
@@ -1689,7 +1689,7 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
                   target="_blank"
                   rel="noreferrer"
                   className="secondary compact-button"
-                  style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none', color: '#f8fafc' }}
+                  style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none', color: '#f8f9fb' }}
                 >
                   <Icon name="link" className="icon inline-icon" />Open Directly in Browser
                 </a>
@@ -1697,18 +1697,18 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
             </div>
           ) : viewMode === 'structured' && currentParsed ? (
             <div style={{ maxHeight: '320px', overflowY: 'auto', padding: '8px' }}>
-              <table className="mini-preview-table w-full" style={{ color: '#f1f5f9' }}>
+              <table className="mini-preview-table w-full" style={{ color: '#f3f4f6' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid #334155' }}>
-                    <th scope="col" style={{ color: '#94a3b8', textAlign: 'left', padding: '6px 8px' }}>Metric / Key</th>
-                    <th scope="col" style={{ color: '#94a3b8', textAlign: 'left', padding: '6px 8px' }}>Value</th>
+                  <tr style={{ borderBottom: '1px solid #383b3f' }}>
+                    <th scope="col" style={{ color: '#9c9ea2', textAlign: 'left', padding: '6px 8px' }}>Metric / Key</th>
+                    <th scope="col" style={{ color: '#9c9ea2', textAlign: 'left', padding: '6px 8px' }}>Value</th>
                   </tr>
                 </thead>
                 <tbody>
                   {Object.entries(currentParsed).map(([k, v]) => (
-                    <tr key={k} style={{ borderBottom: '1px solid #1e293b' }}>
-                      <td className="font-mono text-xs" style={{ color: '#38bdf8', padding: '4px 8px' }}>{k}</td>
-                      <td className="font-mono text-xs" style={{ color: '#f8fafc', padding: '4px 8px' }}>
+                    <tr key={k} style={{ borderBottom: '1px solid #292b2f' }}>
+                      <td className="font-mono text-xs" style={{ color: '#bbbec2', padding: '4px 8px' }}>{k}</td>
+                      <td className="font-mono text-xs" style={{ color: '#f8f9fb', padding: '4px 8px' }}>
                         {typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v ?? '')}
                       </td>
                     </tr>
@@ -1723,7 +1723,7 @@ export function DefectFeatureInspector({ defect, initialVp }: { defect: DefectRe
           )}
         </div>
       ) : (
-        <div className="text-xs" style={{ padding: '14px', background: '#f8fafc', border: '1px dashed #cbd5e1', borderRadius: '8px', textAlign: 'center', color: '#64748b' }}>
+        <div className="text-xs" style={{ padding: '14px', background: '#f8f9fb', border: '1px dashed #d7d9dd', borderRadius: '8px', textAlign: 'center', color: '#65686c' }}>
           No JSON feature payload stored for this defect.
         </div>
       )}

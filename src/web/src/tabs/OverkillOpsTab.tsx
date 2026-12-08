@@ -242,7 +242,6 @@ export function OverkillOpsTab({ onNotice }: { onNotice: (notice: Notice) => voi
       <section className="feature-grid">
         <article className="panel form-panel">
           <div className="panel-header-stacked">
-            <span className="eyebrow-accent">Automated Operations (No Manual Paste)</span>
             <h3>Overkill Automated Verification</h3>
             <p className="field-hint">
               Overkill is automatically queried and monitored. The engine inspects station records where <strong>Judge is N / NG / NA</strong>.
@@ -302,7 +301,6 @@ export function OverkillOpsTab({ onNotice }: { onNotice: (notice: Notice) => voi
 
         <article className="panel info-panel">
           <div className="panel-header-stacked">
-            <span className="eyebrow-accent">Rule Engine Specification</span>
             <h3>Overkill Rule Criteria</h3>
           </div>
           <div className="audit-flow">
@@ -500,7 +498,7 @@ export function OverkillOpsTab({ onNotice }: { onNotice: (notice: Notice) => voi
                   target="_blank"
                   rel="noreferrer"
                   style={{
-                    color: '#7c3aed',
+                    color: '#815baa',
                     textDecoration: 'underline',
                     display: 'inline-flex',
                     alignItems: 'center',

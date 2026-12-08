@@ -48,8 +48,8 @@ export const SpcCharts: React.FC<SpcChartsProps> = ({
         rowIndex: p.rowIndex,
         violatingRuleIds: p.violatingRuleIds,
         itemStyle: isViolating
-          ? { color: '#c0392b', borderColor: '#c0392b', borderWidth: 2 }
-          : { color: '#2f6f9f' },
+          ? { color: '#ad4f44', borderColor: '#ad4f44', borderWidth: 2 }
+          : { color: '#4779a3' },
       }
     })
 
@@ -67,7 +67,7 @@ export const SpcCharts: React.FC<SpcChartsProps> = ({
         formatter: (params: { data: { value: number; rowIndex: number; violatingRuleIds?: number[] }; name: string }) => {
           const pt = params.data
           const ruleList = pt.violatingRuleIds && pt.violatingRuleIds.length > 0
-            ? `<div style="color:#c0392b;font-weight:bold;margin-top:4px;">Nelson Rules Violated: ${pt.violatingRuleIds.join(', ')}</div>`
+            ? `<div style="color:#ad4f44;font-weight:bold;margin-top:4px;">Nelson Rules Violated: ${pt.violatingRuleIds.join(', ')}</div>`
             : ''
           return `
             <div style="font-family:var(--font-mono);">
@@ -75,7 +75,7 @@ export const SpcCharts: React.FC<SpcChartsProps> = ({
               <div><strong>Value:</strong> ${pt.value.toFixed(4)}</div>
               <div><strong>Grid Row Index:</strong> #${pt.rowIndex}</div>
               ${ruleList}
-              <div style="font-size:12px;color:#64748b;margin-top:4px;">(Click point to locate in preview grid)</div>
+              <div style="font-size:12px;color:#65686c;margin-top:4px;">(Click point to locate in preview grid)</div>
             </div>
           `
         },
@@ -254,31 +254,31 @@ export const SpcCharts: React.FC<SpcChartsProps> = ({
           className="analytics-feature-preview-card hstack mt-3 justify-between"
           style={{
             padding: '10px 14px',
-            background: '#f8fafc',
-            border: '1px solid #cbd5e1',
+            background: '#f8f9fb',
+            border: '1px solid #d7d9dd',
             borderRadius: '8px',
-            color: '#1e293b',
+            color: '#292b2f',
           }}
         >
           <div>
             <div className="hstack gap-md">
               <Icon name="analysis" className="icon" />
-              <strong className="text-xs" style={{ color: '#2f6f9f' }}>
+              <strong className="text-xs" style={{ color: '#4779a3' }}>
                 Feature Value Preview: <code>{selectedPointPreview.featureName}</code>
               </strong>
-              <span className="tag-badge text-xs" style={{ background: '#2f6f9f', color: '#f0f9ff' }}>
+              <span className="tag-badge text-xs" style={{ background: '#4779a3', color: '#f8f9fb' }}>
                 Sample: {selectedPointPreview.sampleName}
               </span>
             </div>
             <div className="mt-1 text-xs gap-xl" style={{ display: 'flex' }}>
               <span>
-                Observed Value: <strong className="font-mono text-sky-400" style={{ color: '#2f6f9f' }}>{selectedPointPreview.value.toFixed(4)}</strong>
+                Observed Value: <strong className="font-mono text-sky-400" style={{ color: '#4779a3' }}>{selectedPointPreview.value.toFixed(4)}</strong>
               </span>
               <span>
                 Grid Row Index: <strong>#{selectedPointPreview.rowIndex}</strong>
               </span>
               {selectedPointPreview.violatingRuleIds && selectedPointPreview.violatingRuleIds.length > 0 && (
-                <span className="font-semibold" style={{ color: '#c0392b' }}>
+                <span className="font-semibold" style={{ color: '#ad4f44' }}>
                   Nelson Violations: Rules [{selectedPointPreview.violatingRuleIds.join(', ')}]
                 </span>
               )}

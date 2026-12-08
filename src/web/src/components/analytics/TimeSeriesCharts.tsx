@@ -42,8 +42,8 @@ export const EwmaChart: React.FC<EwmaChartProps> = ({ result, onSelectRowIndex }
       rowIndex: p.rowIndex,
       isViolation: p.isViolation,
       itemStyle: p.isViolation
-        ? { color: '#c0392b', borderColor: '#c0392b', borderWidth: 2 }
-        : { color: '#2f6f9f' },
+        ? { color: '#ad4f44', borderColor: '#ad4f44', borderWidth: 2 }
+        : { color: '#4779a3' },
     }))
 
     return {
@@ -58,7 +58,7 @@ export const EwmaChart: React.FC<EwmaChartProps> = ({ result, onSelectRowIndex }
           const pt = params[0].data
           const isV = params.some((p) => p.data.isViolation)
           const violationTag = isV
-            ? '<div style="color:#c0392b;font-weight:bold;margin-top:4px;">[Violation] EWMA Control Violation!</div>'
+            ? '<div style="color:#ad4f44;font-weight:bold;margin-top:4px;">[Violation] EWMA Control Violation!</div>'
             : ''
           const lines = params.map(
             (p) => `<div><strong>${p.seriesName}:</strong> ${typeof p.data.value === 'number' ? p.data.value.toFixed(4) : p.data.value}</div>`
@@ -68,7 +68,7 @@ export const EwmaChart: React.FC<EwmaChartProps> = ({ result, onSelectRowIndex }
               <div><strong>Sample:</strong> ${params[0].axisValue} (Grid Row: #${pt.rowIndex})</div>
               ${lines}
               ${violationTag}
-              <div style="font-size:12px;color:#64748b;margin-top:4px;">(Click point to locate in preview grid)</div>
+              <div style="font-size:12px;color:#65686c;margin-top:4px;">(Click point to locate in preview grid)</div>
             </div>
           `
         },
@@ -89,7 +89,7 @@ export const EwmaChart: React.FC<EwmaChartProps> = ({ result, onSelectRowIndex }
           type: 'line',
           data: rawData,
           showSymbol: false,
-          lineStyle: { color: '#9aa7b8', width: 1 },
+          lineStyle: { color: '#9c9ea2', width: 1 },
         },
         {
           name: 'EWMA Smoothed (Z_i)',
@@ -98,7 +98,7 @@ export const EwmaChart: React.FC<EwmaChartProps> = ({ result, onSelectRowIndex }
           showSymbol: true,
           symbolSize: (_val: unknown, params: { data: { isViolation?: boolean } }) =>
             params.data.isViolation ? 7 : 3,
-          lineStyle: { color: '#2f6f9f', width: 1.25 },
+          lineStyle: { color: '#4779a3', width: 1.25 },
           markLine: refLines([
             { name: 'UCL', value: asymptoticUcl, kind: 'control' },
             { name: 'μ₀', value: target, kind: 'mean' },
@@ -240,16 +240,16 @@ export const CusumChart: React.FC<CusumChartProps> = ({ result, onSelectRowIndex
       rowIndex: p.rowIndex,
       isViolation: p.isViolationHigh,
       itemStyle: p.isViolationHigh
-        ? { color: '#c0392b', borderColor: '#c0392b', borderWidth: 2 }
-        : { color: '#2f6f9f' },
+        ? { color: '#ad4f44', borderColor: '#ad4f44', borderWidth: 2 }
+        : { color: '#4779a3' },
     }))
     const cLowData = points.map((p) => ({
       value: -p.cusumLow,
       rowIndex: p.rowIndex,
       isViolation: p.isViolationLow,
       itemStyle: p.isViolationLow
-        ? { color: '#c0392b', borderColor: '#c0392b', borderWidth: 2 }
-        : { color: '#c8862b' },
+        ? { color: '#ad4f44', borderColor: '#ad4f44', borderWidth: 2 }
+        : { color: '#9a692a' },
     }))
 
     return {
@@ -264,7 +264,7 @@ export const CusumChart: React.FC<CusumChartProps> = ({ result, onSelectRowIndex
           const pt = params[0].data
           const hasV = params.some((p) => p.data.isViolation)
           const violationTag = hasV
-            ? '<div style="color:#c0392b;font-weight:bold;margin-top:4px;">[Violation] Decision Interval Exceeded!</div>'
+            ? '<div style="color:#ad4f44;font-weight:bold;margin-top:4px;">[Violation] Decision Interval Exceeded!</div>'
             : ''
           const lines = params.map(
             (p) => `<div><strong>${p.seriesName}:</strong> ${typeof p.data.value === 'number' ? p.data.value.toFixed(4) : p.data.value}</div>`
@@ -274,7 +274,7 @@ export const CusumChart: React.FC<CusumChartProps> = ({ result, onSelectRowIndex
               <div><strong>Sample:</strong> ${params[0].axisValue} (Grid Row: #${pt.rowIndex})</div>
               ${lines}
               ${violationTag}
-              <div style="font-size:12px;color:#64748b;margin-top:4px;">(Click point to locate in preview grid)</div>
+              <div style="font-size:12px;color:#65686c;margin-top:4px;">(Click point to locate in preview grid)</div>
             </div>
           `
         },
@@ -297,7 +297,7 @@ export const CusumChart: React.FC<CusumChartProps> = ({ result, onSelectRowIndex
           showSymbol: true,
           symbolSize: (_val: unknown, params: { data: { isViolation?: boolean } }) =>
             params.data.isViolation ? 7 : 3,
-          lineStyle: { color: '#2f6f9f', width: 1.25 },
+          lineStyle: { color: '#4779a3', width: 1.25 },
           markLine: refLines([
             { name: '+h', value: h, kind: 'control' },
             { name: '0', value: 0, kind: 'mean' },
@@ -310,7 +310,7 @@ export const CusumChart: React.FC<CusumChartProps> = ({ result, onSelectRowIndex
           showSymbol: true,
           symbolSize: (_val: unknown, params: { data: { isViolation?: boolean } }) =>
             params.data.isViolation ? 7 : 3,
-          lineStyle: { color: '#c8862b', width: 1.25 },
+          lineStyle: { color: '#9a692a', width: 1.25 },
           markLine: refLines([{ name: '-h', value: -h, kind: 'control' }]),
         },
       ],

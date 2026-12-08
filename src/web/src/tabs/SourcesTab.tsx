@@ -233,7 +233,7 @@ export function SourcesTab({ onNotice }: { onNotice: (notice: Notice) => void })
           <button
             type="button"
             className="primary font-semibold"
-            style={{ background: '#2563eb', borderColor: '#3b82f6' }}
+            style={{ background: '#1c1e22', borderColor: '#1c1e22' }}
             onClick={() => setBatchOpen(true)}
             title="Batch register database connections for 80+ lines using Multi-Path paste with preview"
           >
@@ -280,12 +280,12 @@ export function SourcesTab({ onNotice }: { onNotice: (notice: Notice) => void })
           id: connection.id,
           cells: [
             connection.name,
-            <span key="model" className="line-pill" style={{ color: '#b45309' }}>{connection.modelCode || 'UNASSIGNED'}</span>,
+            <span key="model" className="line-pill" style={{ color: '#9d6002' }}>{connection.modelCode || 'UNASSIGNED'}</span>,
             <span key="m" className="line-pill">{connection.machineCode}</span>,
             <span key="l" className="line-pill">{connection.lineCode}</span>,
             connection.engine,
             `${connection.databaseName || '—'} (${connection.host}:${connection.port})`,
-            <code className="text-xs" key="api" style={{ color: '#7c3aed', background: 'rgba(124, 58, 237, 0.08)', padding: '2px 6px', borderRadius: '4px' }}>
+            <code className="text-xs" key="api" style={{ color: '#815baa', background: 'rgba(129,91,170,0.08)', padding: '2px 6px', borderRadius: '4px' }}>
               {connection.imageCrawlerApiUrl || connection.apiBaseUrl || '—'}
             </code>,
             <StatusPill key="h" value={connection.health} />,

@@ -83,15 +83,15 @@ export const PcaCharts: React.FC<PcaChartsProps> = ({ result, onSelectRowIndex }
           name: 'Explained Variance (%)',
           type: 'bar',
           data: varData,
-          itemStyle: { color: '#2f6f9f' },
+          itemStyle: { color: '#4779a3' },
         },
         {
           name: 'Cumulative Variance (%)',
           type: 'line',
           yAxisIndex: 1,
           data: cumData,
-          itemStyle: { color: '#3a9d8a' },
-          lineStyle: { color: '#3a9d8a', width: 1.5 },
+          itemStyle: { color: '#32847b' },
+          lineStyle: { color: '#32847b', width: 1.5 },
           symbol: 'circle',
           symbolSize: 6,
         },
@@ -104,13 +104,13 @@ export const PcaCharts: React.FC<PcaChartsProps> = ({ result, onSelectRowIndex }
     if (!sampledPoints || sampledPoints.length === 0) return null
 
     const data = sampledPoints.map((p) => {
-      let color = '#2f6f9f'
+      let color = '#4779a3'
       if (p.isHotellingOutlier && p.isSpeOutlier) {
-        color = '#c0392b' // both
+        color = '#ad4f44' // both
       } else if (p.isHotellingOutlier) {
-        color = '#c8862b' // Hotelling T2
+        color = '#9a692a' // Hotelling T2
       } else if (p.isSpeOutlier) {
-        color = '#8a5a9c' // SPE Q
+        color = '#8b6494' // SPE Q
       }
 
       return {
@@ -137,8 +137,8 @@ export const PcaCharts: React.FC<PcaChartsProps> = ({ result, onSelectRowIndex }
           if (pt.isHotellingOutlier) outlierStatus.push('T² Outlier')
           if (pt.isSpeOutlier) outlierStatus.push('SPE/Q Outlier')
           const badge = outlierStatus.length > 0
-            ? `<div style="color:#c0392b;font-weight:bold;margin-top:4px;">[Outlier] ${outlierStatus.join(' + ')}</div>`
-            : '<div style="color:#3a9d8a;font-size:12px;">Within Normal Boundaries</div>'
+            ? `<div style="color:#ad4f44;font-weight:bold;margin-top:4px;">[Outlier] ${outlierStatus.join(' + ')}</div>`
+            : '<div style="color:#32847b;font-size:12px;">Within Normal Boundaries</div>'
 
           return `
             <div style="font-family:var(--font-mono);">
@@ -148,7 +148,7 @@ export const PcaCharts: React.FC<PcaChartsProps> = ({ result, onSelectRowIndex }
               <div><strong>Hotelling T²:</strong> ${pt.hotellingT2.toFixed(2)} (Thresh: ${hotellingT2Threshold.toFixed(2)})</div>
               <div><strong>SPE / Q:</strong> ${pt.speQ.toFixed(2)} (Thresh: ${speQThreshold.toFixed(2)})</div>
               ${badge}
-              <div style="font-size:12px;color:#64748b;margin-top:4px;">(Click point to locate in preview grid)</div>
+              <div style="font-size:12px;color:#65686c;margin-top:4px;">(Click point to locate in preview grid)</div>
             </div>
           `
         },
@@ -207,7 +207,7 @@ export const PcaCharts: React.FC<PcaChartsProps> = ({ result, onSelectRowIndex }
           name: 'PC1 Loading',
           type: 'bar',
           data: categories.map((k) => pc1Loadings[k]?.toFixed(3) ?? 0),
-          itemStyle: { color: '#2f6f9f' },
+          itemStyle: { color: '#4779a3' },
         },
         ...(components.length > 1
           ? [
@@ -215,7 +215,7 @@ export const PcaCharts: React.FC<PcaChartsProps> = ({ result, onSelectRowIndex }
                 name: 'PC2 Loading',
                 type: 'bar',
                 data: categories.map((k) => pc2Loadings[k]?.toFixed(3) ?? 0),
-                itemStyle: { color: '#8a5a9c' },
+                itemStyle: { color: '#8b6494' },
               },
             ]
           : []),

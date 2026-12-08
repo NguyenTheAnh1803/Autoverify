@@ -67,13 +67,13 @@ export const MsaChart: React.FC<MsaChartProps> = ({ result }) => {
           name: '% Contribution (Variance)',
           type: 'bar',
           data: pctContrib,
-          itemStyle: { color: '#2f6f9f' },
+          itemStyle: { color: '#4779a3' },
         },
         {
           name: '% Study Variation (SD)',
           type: 'bar',
           data: pctStudyVar,
-          itemStyle: { color: '#c8862b' },
+          itemStyle: { color: '#9a692a' },
         },
       ],
     }

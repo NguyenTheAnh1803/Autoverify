@@ -178,7 +178,7 @@ export function OpInputTab({ onNotice }: { onNotice: (notice: Notice) => void })
                 : 'Import OP judgments using Clipboard, CSV, or Excel. Re-importing the same FOG ID updates the current Product review without creating duplicates.'}
             </p>
           </div>
-          <span className="tag-badge" style={{ background: '#dbeafe', color: '#1d4ed8' }}>
+          <span className="tag-badge" style={{ background: '#e9eaec', color: '#1c1e22' }}>
             {mode === 'analysis' ? 'Live Reconciliation Analytics' : 'Auto-resolved Line from Product'}
           </span>
         </div>
@@ -296,7 +296,7 @@ export function OpInputTab({ onNotice }: { onNotice: (notice: Notice) => void })
           </label>
           <div className="mt-4">
             <div className="text-xs" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}><span>Upload & processing progress</span><strong>{progress}%</strong></div>
-            <div style={{ height: 12, borderRadius: 999, overflow: 'hidden', background: 'rgba(148,163,184,.2)' }}>
+            <div style={{ height: 12, borderRadius: 999, overflow: 'hidden', background: 'rgba(156,158,162,.2)' }}>
               <div style={{ height: '100%', width: '100%', background: 'linear-gradient(90deg, var(--blue-600), var(--status-ok))', transform: `scaleX(${Math.min(100, Math.max(0, progress)) / 100})`, transformOrigin: 'left center', transition: 'transform .2s ease' }} />
             </div>
           </div>

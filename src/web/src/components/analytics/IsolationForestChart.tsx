@@ -90,8 +90,8 @@ export const IsolationForestChart: React.FC<IsolationForestChartProps> = ({
               ${obs.lineCode || obs.machineCode ? `<div><strong>Scope:</strong> ${obs.lineCode || '?'}/${obs.machineCode || '?'}</div>` : ''}
               ${obs.defectFamily ? `<div><strong>Family:</strong> ${obs.defectFamily}</div>` : ''}
               <div style="margin-top:4px;"><strong>Anomaly Score:</strong> ${value[1].toFixed(4)}</div>
-              <div><strong style="color:${isAbove ? '#c0392b' : '#3a9d8a'};">${isAbove ? 'Flagged Anomaly' : 'Nominal Distribution'}</strong></div>
-              <div style="font-size:12px;color:#2f6f9f;margin-top:4px;">(Click point to drill down in preview grid)</div>
+              <div><strong style="color:${isAbove ? '#ad4f44' : '#32847b'};">${isAbove ? 'Flagged Anomaly' : 'Nominal Distribution'}</strong></div>
+              <div style="font-size:12px;color:#4779a3;margin-top:4px;">(Click point to drill down in preview grid)</div>
             </div>
           `
         },
@@ -117,25 +117,25 @@ export const IsolationForestChart: React.FC<IsolationForestChartProps> = ({
           type: 'scatter',
           symbolSize: 5,
           data: normalData,
-          itemStyle: { color: '#2f6f9f', opacity: 0.5 },
+          itemStyle: { color: '#4779a3', opacity: 0.5 },
         },
         {
           name: 'Anomalies',
           type: 'scatter',
           symbolSize: 8,
           data: anomalyData,
-          itemStyle: { color: '#c0392b', opacity: 0.9 },
+          itemStyle: { color: '#ad4f44', opacity: 0.9 },
           markLine: {
             silent: true,
             symbol: 'none',
             data: [
               {
                 yAxis: scoreThreshold,
-                lineStyle: { color: '#c0392b', type: 'dashed', width: 2 },
+                lineStyle: { color: '#ad4f44', type: 'dashed', width: 2 },
                 label: {
                   formatter: `Threshold: ${scoreThreshold.toFixed(4)}`,
                   position: 'insideEndTop',
-                  color: '#c0392b',
+                  color: '#ad4f44',
                   fontSize: 11,
                 },
               },
@@ -220,7 +220,7 @@ export const IsolationForestChart: React.FC<IsolationForestChartProps> = ({
           name: 'Contribution',
           type: 'bar',
           data: values,
-          itemStyle: { color: '#c8862b' },
+          itemStyle: { color: '#9a692a' },
         },
       ],
     }
@@ -252,7 +252,7 @@ export const IsolationForestChart: React.FC<IsolationForestChartProps> = ({
         </div>
         <div className="analytics-stat-card">
           <span className="stat-label">Isolated Anomalies</span>
-          <span className="stat-value font-mono" style={{ color: '#c0392b' }}>
+          <span className="stat-value font-mono" style={{ color: '#ad4f44' }}>
             {anomalyCount.toLocaleString()} ({((anomalyCount / (totalObservations || 1)) * 100).toFixed(1)}%)
           </span>
         </div>

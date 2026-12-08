@@ -1104,7 +1104,7 @@ export const BatchPipelinesModal: React.FC<BatchPipelinesModalProps> = ({
                     className="font-mono text-xs"
                     value={testRawPath}
                     onChange={(e) => setTestRawPath(e.target.value)}
-                    placeholder="Paste image_path (e.g. 2026/07/25/CP-AOI #301-A/.../VP02_...jpg)"
+                    placeholder="Paste image_path (e.g. 2026/07/25/CP-AOI #82182e-A/.../VP02_...jpg)"
                   />
                   <input
                     className="font-mono text-xs"
@@ -1131,11 +1131,11 @@ export const BatchPipelinesModal: React.FC<BatchPipelinesModalProps> = ({
                     className="secondary compact text-xs"
                     style={{ padding: '1px 6px' }}
                     onClick={() => {
-                      setTestRawPath('2026/07/25/CP-AOI #301-A/P1EF650120BA27311SDA/VP02/P1EF650120BA27311SDA_164426_A_2/VP02_P1EF650120BA27311SDA_164426_A_2_2183_.jpg')
+                      setTestRawPath('2026/07/25/CP-AOI #82182e-A/P1EF650120BA27311SDA/VP02/P1EF650120BA27311SDA_164426_A_2/VP02_P1EF650120BA27311SDA_164426_A_2_2183_.jpg')
                       setTestRawVp('2')
                     }}
                   >
-                    Line 301 #301-A (VP2)
+                    Line 301 #82182e-A (VP2)
                   </button>
                 </div>
               </div>

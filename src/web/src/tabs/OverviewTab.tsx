@@ -25,7 +25,7 @@ function ProductionReport({ view, report }: { view: DashboardView; report: Dashb
 
   const trendOption = useMemo(() => ({
     animationDuration: 350,
-    color: ['#94a3b8', accent],
+    color: ['#9c9ea2', accent],
     tooltip: {
       trigger: 'axis',
       formatter: (params: Array<{ seriesName: string; value: number; axisValue: string }>) => {
@@ -45,23 +45,23 @@ function ProductionReport({ view, report }: { view: DashboardView; report: Dashb
     xAxis: {
       type: 'category',
       data: report.trend.map((item) => item.date.slice(0, 10)),
-      axisLabel: { color: '#64748b', fontSize: 11, rotate: report.trend.length > 14 ? 35 : 0 },
-      axisLine: { lineStyle: { color: '#cbd5e1' } },
+      axisLabel: { color: '#65686c', fontSize: 11, rotate: report.trend.length > 14 ? 35 : 0 },
+      axisLine: { lineStyle: { color: '#d7d9dd' } },
     },
     yAxis: [
       {
         type: 'value',
         name: 'Items',
         minInterval: 1,
-        axisLabel: { color: '#64748b' },
-        splitLine: { lineStyle: { color: '#edf1f7' } },
+        axisLabel: { color: '#65686c' },
+        splitLine: { lineStyle: { color: '#eeeff1' } },
       },
       {
         type: 'value',
         name: 'Rate',
         min: 0,
         max: (value: { max: number }) => Math.max(0.01, Math.ceil(value.max * 100) / 100),
-        axisLabel: { formatter: (value: number) => `${(value * 100).toFixed(1)}%`, color: '#64748b' },
+        axisLabel: { formatter: (value: number) => `${(value * 100).toFixed(1)}%`, color: '#65686c' },
         splitLine: { show: false },
       },
     ],
@@ -71,7 +71,7 @@ function ProductionReport({ view, report }: { view: DashboardView; report: Dashb
         type: 'bar',
         barMaxWidth: 28,
         data: report.trend.map((item) => item.productionItems),
-        itemStyle: { color: '#cbd5e1' },
+        itemStyle: { color: '#d7d9dd' },
       },
       {
         name: `${title} rate`,
@@ -101,14 +101,14 @@ function ProductionReport({ view, report }: { view: DashboardView; report: Dashb
     xAxis: {
       type: 'value',
       minInterval: 1,
-      axisLabel: { color: '#64748b' },
-      splitLine: { lineStyle: { color: '#edf1f7' } },
+      axisLabel: { color: '#65686c' },
+      splitLine: { lineStyle: { color: '#eeeff1' } },
     },
     yAxis: {
       type: 'category',
       inverse: true,
       data: report.defectsByName.map((item) => item.defectName),
-      axisLabel: { color: '#334155', width: 112, overflow: 'truncate' },
+      axisLabel: { color: '#383b3f', width: 112, overflow: 'truncate' },
       axisTick: { show: false },
       axisLine: { show: false },
     },
@@ -120,7 +120,7 @@ function ProductionReport({ view, report }: { view: DashboardView; report: Dashb
       label: {
         show: true,
         position: 'right',
-        color: '#475569',
+        color: '#4d5054',
         formatter: (params: { dataIndex: number }) => `${(report.defectsByName[params.dataIndex].share * 100).toFixed(1)}%`,
       },
     }],

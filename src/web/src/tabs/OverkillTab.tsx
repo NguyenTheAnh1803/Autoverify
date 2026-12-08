@@ -428,7 +428,7 @@ export function OverkillTab({
           name: 'Throughput',
           type: 'bar',
           barMaxWidth: 28,
-          itemStyle: { color: '#cbd5e1' },
+          itemStyle: { color: '#d7d9dd' },
           label: {
             show: true,
             position: 'top',
@@ -437,7 +437,7 @@ export function OverkillTab({
               if (!val || val === 0) return ''
               return val >= 1000 ? (val / 1000).toFixed(1) + 'k' : String(val)
             },
-            color: '#475569',
+            color: '#4d5054',
             fontSize: 11,
             fontWeight: 600,
           },
@@ -671,7 +671,7 @@ export function OverkillTab({
             padding: [2, 4],
             borderRadius: 3,
             borderWidth: 1,
-            borderColor: 'rgba(192, 57, 43, 0.35)',
+            borderColor: 'rgba(173,79,68,0.35)',
           },
           data: ngRates,
         },
@@ -713,7 +713,7 @@ export function OverkillTab({
             padding: [2, 4],
             borderRadius: 3,
             borderWidth: 1,
-            borderColor: 'rgba(200, 134, 43, 0.45)',
+            borderColor: 'rgba(154,105,42,0.45)',
           },
           data: overkillRates,
         },

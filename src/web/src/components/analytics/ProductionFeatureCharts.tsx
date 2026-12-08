@@ -214,8 +214,8 @@ export function ProductionFeatureCharts({
                 data: matchingProductPoints.map((item) => [item.time, item.point.value]),
                 symbolSize: 11,
                 itemStyle: {
-                  color: '#f59e0b',
-                  borderColor: '#1e293b',
+                  color: '#9d6002',
+                  borderColor: '#292b2f',
                   borderWidth: 2,
                   opacity: 1,
                 },

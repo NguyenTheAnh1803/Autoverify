@@ -292,8 +292,8 @@ export function ProductsTab({
                         key="op"
                         className="tag-badge"
                         style={product.opReviewMark === 'Overkill'
-                          ? { background: '#fef3c7', color: '#b45309', borderColor: '#fcd34d', fontWeight: 700 }
-                          : { background: '#ede9fe', color: '#6d28d9', borderColor: '#c4b5fd', fontWeight: 700 }}
+                          ? { background: '#fef4e9', color: '#9d6002', borderColor: '#f2d3b3', fontWeight: 700 }
+                          : { background: '#f8f3ff', color: '#6a488e', borderColor: '#e1d1f7', fontWeight: 700 }}
                       >
                         {product.opReviewMark}
                       </span>
@@ -307,14 +307,14 @@ export function ProductsTab({
                       </div>
                     ) : <span key="op-detail" />,
                     product.zone ? (
-                      <span key="z" className="tag-badge" style={{ background: '#f0fdf4', color: '#15803d', borderColor: '#bbf7d0' }}>
+                      <span key="z" className="tag-badge" style={{ background: '#ebfaf1', color: '#018557', borderColor: '#bbe5cd' }}>
                         {product.zone}
                       </span>
                     ) : (
                       <span key="z" className="muted">—</span>
                     ),
                     product.defectName ? (
-                      <span key="d" className="tag-badge" style={{ background: '#fef2f2', color: '#b91c1c', borderColor: '#fecaca' }}>
+                      <span key="d" className="tag-badge" style={{ background: '#fef3f1', color: '#ad4f44', borderColor: '#fcccc5' }}>
                         {product.defectName}
                       </span>
                     ) : product.nameDefect && product.nameDefect !== 'None' ? (
@@ -334,7 +334,7 @@ export function ProductsTab({
                           target="_blank"
                           rel="noreferrer"
                           className="tag-badge font-semibold"
-                          style={{ background: '#f5f3ff', color: '#6d28d9', borderColor: '#ddd6fe', textDecoration: 'none' }}
+                          style={{ background: '#f8f3ff', color: '#6a488e', borderColor: '#e1d1f7', textDecoration: 'none' }}
                           title="Download/View unified defect pack JSON"
                         >
                           <Icon name="package" className="icon inline-icon" />Defect Pack
@@ -664,7 +664,7 @@ export function ProductsTab({
 
       <Modal title={`Defects · ${selectedKey}`} description="Inspect linked defect records, feature payloads, and camera images" open={inspectOpen} onClose={() => setInspectOpen(false)} wide>
         <div className="hstack justify-between" style={{ marginBottom: '10px' }}>
-          <span className="text-xs" style={{ color: '#64748b' }}>
+          <span className="text-xs" style={{ color: '#65686c' }}>
             List of individual defects for product <strong>{selectedKey}</strong>
             <span style={{ marginLeft: '8px' }}><AiStatusBadge summary={aiStatuses[selectedKey]} /></span>
             <span style={{ marginLeft: '6px' }}>{aiActions(selectedKey)}</span>
@@ -677,7 +677,7 @@ export function ProductsTab({
                 target="_blank"
                 rel="noreferrer"
                 style={{
-                  color: '#7c3aed',
+                  color: '#815baa',
                   textDecoration: 'underline',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -710,11 +710,11 @@ export function ProductsTab({
             cells: [
               <code key="tbl">{defect.defectTable}</code>,
               <div className="vstack" key="name" style={{ gap: '2px' }}>
-                <strong style={{ color: '#0f172a' }}>{defect.defectName}</strong>
+                <strong style={{ color: '#1c1e22' }}>{defect.defectName}</strong>
                 <div className="hstack gap-xs flex-wrap">
                   {defect.defectType && <span className="tag-badge">{defect.defectType}</span>}
                   {defect.modelCode && defect.modelCode !== 'UNASSIGNED' && (
-                    <span className="tag-badge text-xs" style={{ background: '#f0fdf4', color: '#166534', borderColor: '#bbf7d0' }}>
+                    <span className="tag-badge text-xs" style={{ background: '#ebfaf1', color: '#046c46', borderColor: '#bbe5cd' }}>
                       {defect.modelCode}
                     </span>
                   )}
@@ -727,7 +727,7 @@ export function ProductsTab({
                     <span className={`severity-tag ${defect.severity.toLowerCase()}`}>{defect.severity}</span>
                   )}
                 </div>
-                {defect.reason && <span className="text-xs" style={{ color: '#dc2626' }}>{defect.reason}</span>}
+                {defect.reason && <span className="text-xs" style={{ color: '#ad4f44' }}>{defect.reason}</span>}
               </div>,
               <AiDefectVerdict key="ai" result={aiDetail?.defects.find((item) => item.defectId.toLowerCase() === defect.id.toLowerCase())} />,
               <div className="vstack text-xs" key="spec" style={{ gap: '2px' }}>
@@ -737,7 +737,7 @@ export function ProductsTab({
                   </span>
                 ) : null}
                 {defect.eqpName ? (
-                  <span style={{ color: '#64748b' }}>
+                  <span style={{ color: '#65686c' }}>
                     Eqp: {defect.eqpName} {defect.emNo ? `· ${defect.emNo}` : ''}
                   </span>
                 ) : null}
@@ -752,7 +752,7 @@ export function ProductsTab({
                 <button
                   type="button"
                   className="secondary compact-button text-xs font-bold"
-                  style={{ padding: '2px 6px', background: '#eff6ff', borderColor: '#93c5fd', color: '#1d4ed8' }}
+                  style={{ padding: '2px 6px', background: '#f3f4f6', borderColor: '#bbbec2', color: '#1c1e22' }}
                   title="Open default VP0 thumbnail"
                   onClick={() => {
                     setJsonOpenVp('0')
@@ -764,7 +764,7 @@ export function ProductsTab({
                 <button
                   type="button"
                   className="compact-button text-xs font-bold"
-                  style={{ padding: '2px 6px', background: '#f5f3ff', borderColor: '#c4b5fd', color: '#6d28d9' }}
+                  style={{ padding: '2px 6px', background: '#f8f3ff', borderColor: '#e1d1f7', color: '#6a488e' }}
                   title={`Click to open original VP from image_path (VP${extractOriginalDefectVp(defect)})`}
                   onClick={() => {
                     setJsonOpenVp(extractOriginalDefectVp(defect))
@@ -778,7 +778,7 @@ export function ProductsTab({
                     key={vp}
                     type="button"
                     className="compact-button text-xs"
-                    style={{ padding: '2px 5px', background: '#f8fafc', borderColor: '#cbd5e1', color: '#475569' }}
+                    style={{ padding: '2px 5px', background: '#f8f9fb', borderColor: '#d7d9dd', color: '#4d5054' }}
                     title={`Click to open angle VP${vp}`}
                     onClick={() => {
                       setJsonOpenVp(vp)

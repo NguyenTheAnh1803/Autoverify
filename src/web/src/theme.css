@@ -1,65 +1,65 @@
 /* ============================================================================
-   AutoVerify · Material 3 theme ("Yellow Room")
+   AutoVerify · Material 3 theme ("Inspection Room", monochrome)
    Loaded after App.css. It owns the design tokens and the shared component
    vocabulary; App.css keeps the per-feature layout rules.
+   Source of truth: Figma file QSclPCTuWw0GHICF3Nxcjn (Primitives + Color collections).
 
-   - Neutral tonal palette: stainless steel (cool grey, hue 262).
-   - Primary tonal palette: wafer indigo (hue 272).
-   - Safelight amber is the brand mark and the sign-in room only; it never
-     marks state (amber states are --status-overkill).
-   - Verdict colours (--status-*) are untouched: they mean the same thing everywhere.
+   - The interface itself has no hue: ink on white over near-neutral graphite greys.
+   - Primary is ink (neutral 10). Selected states use the neutral 90 container.
+   - Verdict colours (--status-*, App.css) are the only hues on any screen.
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* Neutral tones (N) */
-  --n-99: oklch(0.992 0.002 262);
-  --n-98: oklch(0.982 0.004 262);
-  --n-96: oklch(0.966 0.006 262);
-  --n-94: oklch(0.952 0.007 262);
-  --n-92: oklch(0.937 0.008 262);
-  --n-90: oklch(0.922 0.009 262);
-  --n-87: oklch(0.885 0.011 262);
-  --n-80: oklch(0.8 0.014 262);
-  --n-70: oklch(0.7 0.017 262);
-  --n-60: oklch(0.6 0.019 262);
-  --n-50: oklch(0.515 0.02 262);
-  --n-40: oklch(0.43 0.021 262);
-  --n-30: oklch(0.35 0.02 262);
-  --n-25: oklch(0.29 0.019 262);
-  --n-20: oklch(0.235 0.017 262);
-  --n-10: oklch(0.17 0.014 262);
+  /* Neutral tones (N): graphite, barely cool (OKLCH hue 262, chroma ≤ 0.008) */
+  --n-100: #ffffff;
+  --n-99: #fbfcfe;
+  --n-98: #f8f9fb;
+  --n-96: #f3f4f6;
+  --n-94: #eeeff1;
+  --n-92: #e9eaec;
+  --n-90: #e4e5e7;
+  --n-87: #d7d9dd;
+  --n-80: #bbbec2;
+  --n-70: #9c9ea2;
+  --n-60: #7e8085;
+  --n-50: #65686c;
+  --n-40: #4d5054;
+  --n-30: #383b3f;
+  --n-25: #292b2f;
+  --n-20: #1c1e22;
+  --n-10: #0d0f13;
 
-  /* Primary tones (P): wafer indigo */
-  --p-99: oklch(0.99 0.008 280);
-  --p-95: oklch(0.965 0.022 278);
-  --p-90: oklch(0.93 0.045 277);
-  --p-80: oklch(0.86 0.08 276);
-  --p-70: oklch(0.76 0.12 275);
-  --p-60: oklch(0.64 0.17 274);
-  --p-50: oklch(0.56 0.2 273);
-  --p-40: oklch(0.49 0.2 272);
-  --p-35: oklch(0.44 0.19 272);
-  --p-30: oklch(0.38 0.17 272);
-  --p-20: oklch(0.3 0.13 272);
+  /* "Primary" tones (P): the same graphite, named for the legacy --blue-* mapping below */
+  --p-99: var(--n-99);
+  --p-95: var(--n-96);
+  --p-90: var(--n-90);
+  --p-80: var(--n-80);
+  --p-70: var(--n-70);
+  --p-60: var(--n-50);
+  --p-50: var(--n-40);
+  --p-40: var(--n-10);
+  --p-35: var(--n-20);
+  --p-30: var(--n-25);
+  --p-20: var(--n-10);
 
-  /* Safelight: the photolithography bay's filtered light */
-  --av-safelight: oklch(0.84 0.165 85);
-  --av-safelight-deep: oklch(0.74 0.16 72);
-  --av-safelight-shade: oklch(0.62 0.13 62);
-  --av-safelight-ink: oklch(0.29 0.06 60);
+  /* Brand: ink mark and the dark inspection room on sign-in */
+  --av-mark: var(--n-10);
+  --av-mark-ink: var(--n-100);
+  --av-room: var(--n-10);
+  --av-room-edge: var(--n-30);
 
   /* ── M3 colour roles ─────────────────────────────────────────── */
-  --md-primary: var(--p-40);
-  --md-on-primary: #ffffff;
-  --md-primary-container: var(--p-90);
-  --md-on-primary-container: var(--p-20);
-  --md-secondary-container: oklch(0.915 0.04 274);
-  --md-on-secondary-container: oklch(0.27 0.07 272);
+  --md-primary: var(--n-10);
+  --md-on-primary: var(--n-100);
+  --md-primary-container: var(--n-90);
+  --md-on-primary-container: var(--n-10);
+  --md-secondary-container: var(--n-90);
+  --md-on-secondary-container: var(--n-10);
   --md-surface: var(--n-98);
   --md-surface-dim: var(--n-92);
-  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-lowest: var(--n-100);
   --md-surface-container-low: var(--n-96);
   --md-surface-container: var(--n-94);
   --md-surface-container-high: var(--n-92);
@@ -70,10 +70,11 @@
   --md-outline-variant: var(--n-87);
   --md-inverse-surface: var(--n-25);
   --md-inverse-on-surface: var(--n-96);
-  --md-error: #b3261e;
-  --md-error-container: #f9dedc;
-  --md-on-error-container: #410e0b;
-  --md-scrim: oklch(0.17 0.014 262 / 0.42);
+  /* Errors share the NG ramp so a form error and an NG verdict read as one family. */
+  --md-error: var(--status-ng-text);
+  --md-error-container: var(--status-ng-bg);
+  --md-on-error-container: var(--status-ng-text);
+  --md-scrim: rgb(13 15 19 / 0.45);
 
   /* State layer opacities */
   --md-state-hover: 8%;
@@ -89,9 +90,9 @@
   --md-shape-full: 999px;
 
   /* Elevation (light, offset shadows: key + ambient) */
-  --md-elev-1: 0 1px 2px oklch(0.17 0.014 262 / 0.12), 0 1px 3px 1px oklch(0.17 0.014 262 / 0.06);
-  --md-elev-2: 0 1px 2px oklch(0.17 0.014 262 / 0.12), 0 2px 6px 2px oklch(0.17 0.014 262 / 0.07);
-  --md-elev-3: 0 4px 8px 3px oklch(0.17 0.014 262 / 0.08), 0 1px 3px oklch(0.17 0.014 262 / 0.12);
+  --md-elev-1: 0 1px 2px rgb(13 15 19 / 0.12), 0 1px 3px 1px rgb(13 15 19 / 0.06);
+  --md-elev-2: 0 1px 2px rgb(13 15 19 / 0.12), 0 2px 6px 2px rgb(13 15 19 / 0.07);
+  --md-elev-3: 0 4px 8px 3px rgb(13 15 19 / 0.08), 0 1px 3px rgb(13 15 19 / 0.12);
 
   /* Motion (M3 easing and duration tokens) */
   --md-ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -358,7 +359,9 @@ tbody tr:hover > td { background-color: color-mix(in oklab, transparent, var(--m
 /* ── Notices (M3 snackbar-like banners) ──────────────────────────── */
 .notice,
 .form-error { border-radius: var(--md-shape-md); }
-.notice { box-shadow: var(--md-elev-2); top: calc(var(--av-topbar-height) + 64px); animation: av-notice-in var(--md-dur-medium2) var(--md-ease-decelerate); }
+/* Sticks just under the top bar; pages with a tab bar push it below that bar too. */
+.notice { box-shadow: var(--md-elev-2); top: calc(var(--av-topbar-height) + 12px); animation: av-notice-in var(--md-dur-medium2) var(--md-ease-decelerate); }
+.module-tabs-bar ~ .workspace-content .notice { top: calc(var(--av-topbar-height) + 64px); }
 @keyframes av-notice-in { from { opacity: 0; transform: translateY(-8px); } }
 
 /* ── Skeletons: steel shimmer ────────────────────────────────────── */
@@ -382,10 +385,10 @@ tbody tr:hover > td { background-color: color-mix(in oklab, transparent, var(--m
 }
 .brand { color: var(--md-on-surface); gap: 12px; margin: 4px 12px 24px; }
 .brand > span {
-  background: var(--av-safelight);
+  background: var(--av-mark);
   border-radius: 10px;
-  box-shadow: inset 0 -2px 0 var(--av-safelight-deep);
-  color: var(--av-safelight-ink);
+  box-shadow: none;
+  color: var(--av-mark-ink);
   font-size: 13px;
   font-weight: 800;
   height: 36px;
@@ -608,9 +611,10 @@ tbody tr:hover > td { background-color: color-mix(in oklab, transparent, var(--m
 @keyframes av-fade-in { from { opacity: 0; } }
 
 /* ============================================================================
-   Sign-in: the Yellow Room
+   Sign-in: the dark inspection room
    ========================================================================== */
 .login-page {
+  align-items: stretch;
   background: var(--md-surface);
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(400px, 0.85fr);
@@ -618,8 +622,8 @@ tbody tr:hover > td { background-color: color-mix(in oklab, transparent, var(--m
 }
 .login-room {
   background:
-    radial-gradient(120% 90% at 30% 35%, var(--av-safelight) 0%, var(--av-safelight-deep) 62%, var(--av-safelight-shade) 100%);
-  color: var(--av-safelight-ink);
+    radial-gradient(110% 85% at 28% 32%, var(--n-25) 0%, var(--n-20) 45%, var(--av-room) 100%);
+  color: var(--n-100);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -631,9 +635,9 @@ tbody tr:hover > td { background-color: color-mix(in oklab, transparent, var(--m
 .login-brand { align-items: center; display: flex; gap: 12px; position: relative; z-index: 1; }
 .login-brand > span {
   align-items: center;
-  background: var(--av-safelight-ink);
+  background: var(--av-mark-ink);
   border-radius: 10px;
-  color: var(--av-safelight);
+  color: var(--av-mark);
   display: flex;
   font-size: 14px;
   font-weight: 800;
@@ -653,21 +657,22 @@ tbody tr:hover > td { background-color: color-mix(in oklab, transparent, var(--m
   transform: translateY(-50%);
   width: min(86vh, 78%);
 }
-.login-wafer .wafer-disc { fill: color-mix(in oklab, var(--av-safelight) 70%, white); stroke: var(--av-safelight-shade); stroke-width: 1.5; }
-.login-wafer .wafer-die { fill: color-mix(in oklab, var(--av-safelight) 82%, white); stroke: color-mix(in oklab, var(--av-safelight-shade) 55%, transparent); stroke-width: 0.6; }
-.login-wafer .wafer-die.is-flagged { fill: var(--av-safelight-ink); stroke: none; }
-.login-wafer .wafer-die.is-review { fill: var(--av-safelight-shade); stroke: none; }
+/* The only hues in the room are verdicts: NG dies and overkill-review dies. */
+.login-wafer .wafer-disc { fill: color-mix(in oklab, var(--n-30) 55%, transparent); stroke: color-mix(in oklab, var(--n-100) 45%, transparent); stroke-width: 1.2; }
+.login-wafer .wafer-die { fill: var(--n-30); stroke: color-mix(in oklab, var(--n-50) 60%, transparent); stroke-width: 0.6; }
+.login-wafer .wafer-die.is-flagged { fill: var(--status-ng); stroke: none; }
+.login-wafer .wafer-die.is-review { fill: var(--status-overkill); stroke: none; }
 .login-wafer .wafer-scan {
   fill: none;
-  stroke: var(--av-safelight-ink);
-  stroke-dasharray: 4 6;
-  stroke-width: 1.2;
-  opacity: 0.55;
+  stroke: color-mix(in oklab, var(--n-100) 40%, transparent);
+  stroke-dasharray: 2 5;
+  stroke-width: 1;
 }
+.login-wafer .wafer-axis { stroke: color-mix(in oklab, var(--n-100) 22%, transparent); stroke-width: 0.8; }
+.login-wafer .wafer-reticle { fill: none; stroke: color-mix(in oklab, var(--n-100) 60%, transparent); stroke-width: 1; }
 .login-wafer .wafer-scanline {
   animation: av-wafer-scan 7s var(--md-ease-standard) infinite alternate;
-  fill: color-mix(in oklab, white 55%, transparent);
-  mix-blend-mode: soft-light;
+  fill: color-mix(in oklab, var(--n-100) 10%, transparent);
 }
 @keyframes av-wafer-scan { from { transform: translateY(-40px); } to { transform: translateY(460px); } }
 .login-room-copy { max-width: 440px; position: relative; z-index: 1; }
@@ -717,6 +722,7 @@ button.password-toggle {
    ========================================================================== */
 @media (max-width: 1024px) {
   /* App.css turns the drawer into a horizontal bar here: the indicator becomes the item's own fill. */
+  .app-shell-vertical { grid-template-columns: minmax(0, 1fr); }
   .sidebar-vertical { padding: 12px 16px; }
   .brand { margin: 0 4px 12px; }
   .sidebar-nav-indicator { display: none; }
@@ -735,5 +741,6 @@ button.password-toggle {
   .module-tabs-bar { top: 0; }
   .login-panel { padding: 32px 24px; }
   .user-name { display: none; }
+  .notice { position: static; }
 }
-.login-wafer .wafer-notch { fill: var(--av-safelight-deep); }
+.login-wafer .wafer-notch { fill: var(--av-room); stroke: color-mix(in oklab, var(--n-100) 45%, transparent); stroke-width: 1.2; }

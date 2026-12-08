@@ -31,7 +31,7 @@ export const DoeParetoChart: React.FC<DoeParetoChartProps> = ({ result, onSelect
       value: e.standardizedEffectMagnitude,
       isSig: e.isStatisticallySignificant,
       itemStyle: {
-        color: e.isStatisticallySignificant ? '#c0392b' : '#2f6f9f',
+        color: e.isStatisticallySignificant ? '#ad4f44' : '#4779a3',
       },
     }))
 
@@ -46,8 +46,8 @@ export const DoeParetoChart: React.FC<DoeParetoChartProps> = ({ result, onSelect
           const item = effectsPareto.find((e) => e.term === params[0].name)
           if (!item) return ''
           const sigTag = item.isStatisticallySignificant
-            ? '<span style="color:#c0392b;font-weight:bold;">Statistically Significant</span>'
-            : '<span style="color:#64748b;">Not Significant</span>'
+            ? '<span style="color:#ad4f44;font-weight:bold;">Statistically Significant</span>'
+            : '<span style="color:#65686c;">Not Significant</span>'
           return `
             <div style="font-family:var(--font-mono);">
               <div><strong>Term:</strong> ${item.term} (${item.termType})</div>
@@ -80,11 +80,11 @@ export const DoeParetoChart: React.FC<DoeParetoChartProps> = ({ result, onSelect
               {
                 xAxis: significanceThreshold,
                 name: 'Significance Threshold',
-                lineStyle: { color: '#c0392b', type: 'dashed', width: 2 },
+                lineStyle: { color: '#ad4f44', type: 'dashed', width: 2 },
                 label: {
                   formatter: `Threshold: ${significanceThreshold.toFixed(2)}`,
                   position: 'end',
-                  color: '#c0392b',
+                  color: '#ad4f44',
                   fontSize: 11,
                 },
               },
@@ -105,7 +105,7 @@ export const DoeParetoChart: React.FC<DoeParetoChartProps> = ({ result, onSelect
       actual: r.actual,
       fitted: r.fitted,
       residual: r.residual,
-      itemStyle: { color: '#2f6f9f' },
+      itemStyle: { color: '#4779a3' },
     }))
 
     return {
@@ -121,7 +121,7 @@ export const DoeParetoChart: React.FC<DoeParetoChartProps> = ({ result, onSelect
             <div><strong>Actual Y:</strong> ${params.data.actual.toFixed(4)}</div>
             <div><strong>Fitted Y:</strong> ${params.data.fitted.toFixed(4)}</div>
             <div><strong>Residual (e):</strong> ${params.data.residual.toFixed(4)}</div>
-            <div style="font-size:12px;color:#64748b;margin-top:4px;">(Click point to locate in preview grid)</div>
+            <div style="font-size:12px;color:#65686c;margin-top:4px;">(Click point to locate in preview grid)</div>
           </div>
         `,
       },
@@ -146,7 +146,7 @@ export const DoeParetoChart: React.FC<DoeParetoChartProps> = ({ result, onSelect
             data: [
               {
                 yAxis: 0,
-                lineStyle: { color: '#64748b', type: 'solid' },
+                lineStyle: { color: '#65686c', type: 'solid' },
               },
             ],
           },

@@ -528,8 +528,8 @@ export function OpReconciliationTab({
           subtext: `${machineNg.toLocaleString()} Machine NG evaluated with OP reviews`,
           left: 'center',
           top: 4,
-          textStyle: { fontSize: 13, fontWeight: 700, color: '#0f172a' },
-          subtextStyle: { fontSize: 11, color: '#6b7a90' },
+          textStyle: { fontSize: 13, fontWeight: 700, color: '#1c1e22' },
+          subtextStyle: { fontSize: 11, color: '#71757a' },
         },
         tooltip: {
           trigger: 'item',
@@ -538,7 +538,7 @@ export function OpReconciliationTab({
         },
         legend: {
           bottom: 2,
-          textStyle: { color: '#475569', fontSize: 11, fontWeight: 500 },
+          textStyle: { color: '#4d5054', fontSize: 11, fontWeight: 500 },
           itemWidth: 12,
           itemHeight: 12,
         },
@@ -561,7 +561,7 @@ export function OpReconciliationTab({
           style: {
             text: '0 Machine NG',
             textAlign: 'center',
-            fill: '#64748b',
+            fill: '#65686c',
             fontSize: 13,
             fontWeight: 600,
           },
@@ -574,7 +574,7 @@ export function OpReconciliationTab({
           avoidLabelOverlap: true,
           itemStyle: { borderColor: '#ffffff', borderWidth: 1.5 },
           label: {
-            color: '#334155',
+            color: '#383b3f',
             fontSize: 11,
             fontWeight: 600,
             formatter: '{b}\n{d}%',
@@ -582,7 +582,7 @@ export function OpReconciliationTab({
           data: machineNg > 0 ? [
             { value: overkill, name: 'Overkill (False Alarm)', itemStyle: { color: STATUS.overkill.fill } },
             { value: realDefect, name: 'Real Defect (Confirmed)', itemStyle: { color: STATUS.real.fill } },
-          ] : [{ value: 0, name: 'No Machine NG', itemStyle: { color: '#e2e8f0' } }],
+          ] : [{ value: 0, name: 'No Machine NG', itemStyle: { color: '#e4e5e7' } }],
         }],
       }
     }
@@ -602,8 +602,8 @@ export function OpReconciliationTab({
         subtext: `${total.toLocaleString()} total OP reviews across all categories`,
         left: 'center',
         top: 4,
-        textStyle: { fontSize: 13, fontWeight: 700, color: '#0f172a' },
-        subtextStyle: { fontSize: 11, color: '#6b7a90' },
+        textStyle: { fontSize: 13, fontWeight: 700, color: '#1c1e22' },
+        subtextStyle: { fontSize: 11, color: '#71757a' },
       },
       tooltip: {
         trigger: 'item',
@@ -612,7 +612,7 @@ export function OpReconciliationTab({
       },
       legend: {
         bottom: 2,
-        textStyle: { color: '#475569', fontSize: 11, fontWeight: 500 },
+        textStyle: { color: '#4d5054', fontSize: 11, fontWeight: 500 },
         itemWidth: 10,
         itemHeight: 10,
       },
@@ -623,7 +623,7 @@ export function OpReconciliationTab({
         style: {
           text: `${total.toLocaleString()}\nTotal Records`,
           textAlign: 'center',
-          fill: '#0f172a',
+          fill: '#1c1e22',
           fontSize: 14,
           fontWeight: 800,
           lineHeight: 19,
@@ -635,7 +635,7 @@ export function OpReconciliationTab({
         style: {
           text: 'No Records',
           textAlign: 'center',
-          fill: '#64748b',
+          fill: '#65686c',
           fontSize: 13,
           fontWeight: 600,
         },
@@ -648,12 +648,12 @@ export function OpReconciliationTab({
         avoidLabelOverlap: true,
         itemStyle: { borderColor: '#ffffff', borderWidth: 1.5 },
         label: {
-          color: '#334155',
+          color: '#383b3f',
           fontSize: 11,
           fontWeight: 600,
           formatter: '{b}\n{d}%',
         },
-        data: slices.length > 0 ? slices : [{ value: 0, name: 'No Data', itemStyle: { color: '#e2e8f0' } }],
+        data: slices.length > 0 ? slices : [{ value: 0, name: 'No Data', itemStyle: { color: '#e4e5e7' } }],
       }],
     }
   }, [records, donutView])
@@ -1579,13 +1579,13 @@ export function OpReconciliationTab({
                         <td>{rule.priority}</td>
                         <td><strong className="font-mono">{rule.ruleName}</strong></td>
                         <td>{rule.vpScope || '—'}</td>
-                        <td><span className="tag-badge" style={{ background: rule.isOccurring ? 'var(--status-ng)' : '#334155', color: '#fff' }}>{rule.isOccurring ? 'ACTIVE ALARMS' : '0 alarms'}</span></td>
+                        <td><span className="tag-badge" style={{ background: rule.isOccurring ? 'var(--status-ng)' : '#383b3f', color: '#fff' }}>{rule.isOccurring ? 'ACTIVE ALARMS' : '0 alarms'}</span></td>
                         <td><strong>{rule.occurrenceCount.toLocaleString()}</strong></td>
                         <td>
                           <div style={{ minWidth: 130 }}>
                             <strong>{rule.occurrencePercent.toFixed(2)}%</strong>
                             <div style={{ height: 5, background: 'var(--slate-50)', borderRadius: 4, overflow: 'hidden', marginTop: 3 }}>
-                              <div style={{ width: `${Math.min(100, rule.occurrencePercent)}%`, height: '100%', background: rule.isOccurring ? 'var(--status-ng)' : '#475569' }} />
+                              <div style={{ width: `${Math.min(100, rule.occurrencePercent)}%`, height: '100%', background: rule.isOccurring ? 'var(--status-ng)' : '#4d5054' }} />
                             </div>
                           </div>
                         </td>
@@ -1949,7 +1949,7 @@ export function OpReconciliationTab({
                           {row.matchedMapping ? (
                             <span
                               className="tag-badge"
-                              style={{ background: 'var(--status-ok-bg)', color: '#065f46', border: '1px solid #a7f3d0' }}
+                              style={{ background: 'var(--status-ok-bg)', color: '#046c46', border: '1px solid #bbe5cd' }}
                             >
                               <Icon name="check" className="icon inline-icon" />{row.matchedMapping.machineDefectName} ({row.matchedMapping.defectFamily})
                             </span>

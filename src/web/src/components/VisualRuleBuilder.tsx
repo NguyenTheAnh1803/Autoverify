@@ -480,7 +480,7 @@ export const VisualRuleBuilder: React.FC<VisualRuleBuilderProps> = ({ script, on
               className="font-mono text-xs"
               style={{
                 background: 'var(--slate-900)',
-                color: '#38bdf8',
+                color: '#bbbec2',
                 padding: '10px',
                 borderRadius: '6px',
                 maxHeight: '130px',
@@ -504,7 +504,7 @@ export const VisualRuleBuilder: React.FC<VisualRuleBuilderProps> = ({ script, on
               rows={12}
               style={{
                 background: 'var(--slate-950)',
-                color: '#a7f3d0',
+                color: '#bbe5cd',
                 padding: '12px',
                 lineHeight: 1.5,
                 borderRadius: '6px',

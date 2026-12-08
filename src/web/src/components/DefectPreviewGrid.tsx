@@ -371,7 +371,7 @@ export function DefectPreviewGrid({
           <button
             type="button"
             className="compact-button primary font-semibold"
-            style={{ background: '#2563eb', borderColor: '#3b82f6' }}
+            style={{ background: '#1c1e22', borderColor: '#1c1e22' }}
             onClick={() => {
               setAnalyticsInitialTab('script_condition')
               setShowAnalyticsModal(true)
@@ -744,7 +744,7 @@ export function DefectPreviewGrid({
                     <div className="empty-state-content">
                       <Icon name="search" className="icon" />
                       <p className="font-semibold" style={{ margin: '4px 0 0' }}>No defects match the current filter criteria</p>
-                      <span className="text-xs" style={{ color: '#64748b' }}>
+                      <span className="text-xs" style={{ color: '#65686c' }}>
                         Try adjusting keywords or clearing active filter constraints.
                       </span>
                     </div>

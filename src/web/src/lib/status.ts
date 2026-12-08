@@ -3,16 +3,18 @@
  * `fill` is for dots, bars and solid badges (white text on it is ≥4.5:1); `text` is for coloured words on white;
  * `bg` / `border` are the tinted surface of a chip or callout.
  * The same values are exposed to CSS as `--status-<name>[-text|-bg|-border]` in App.css; keep the two in step.
+ * Every ramp uses the same OKLCH steps (base L 0.545, text L 0.47, bg L 0.972, border L 0.885), so verdicts read as
+ * one family on the monochrome UI. Leakage sits darker and is the only verdict shown as a solid chip.
  * Canvas (ECharts) cannot resolve CSS variables, which is why the hex values live here too.
  */
 export const STATUS = {
-  ok: { fill: '#25806a', text: '#1d6b58', bg: '#ecf7f3', border: '#b9dfd3' },
-  ng: { fill: '#c9433a', text: '#ad2b21', bg: '#fdeeec', border: '#f3c1bb' },
-  real: { fill: '#7b4fa6', text: '#64388d', bg: '#f4eefa', border: '#d8c7ea' },
-  overkill: { fill: '#a5640b', text: '#8f540a', bg: '#fdf3e3', border: '#efd09a' },
-  leakage: { fill: '#8f1d2c', text: '#7a1524', bg: '#f9e8ea', border: '#e2aab2' },
-  na: { fill: '#5f6e84', text: '#4f5d72', bg: '#f1f4f8', border: '#d3dae4' },
-  info: { fill: '#2f6f9f', text: '#245a83', bg: '#eaf2f9', border: '#bdd5ea' },
+  ok: { fill: '#018557', text: '#046c46', bg: '#ebfaf1', border: '#bbe5cd' },
+  ng: { fill: '#ad4f44', text: '#903d33', bg: '#fef3f1', border: '#fcccc5' },
+  real: { fill: '#815baa', text: '#6a488e', bg: '#f8f3ff', border: '#e1d1f7' },
+  overkill: { fill: '#9d6002', text: '#804e00', bg: '#fef4e9', border: '#f2d3b3' },
+  leakage: { fill: '#8f1c34', text: '#82182e', bg: '#feeff0', border: '#f9c0c3' },
+  na: { fill: '#6e7075', text: '#585b5f', bg: '#f3f4f6', border: '#d7d9dd' },
+  info: { fill: '#497599', text: '#375f80', bg: '#eff7fe', border: '#c7dcef' },
 } as const
 
 export type StatusName = keyof typeof STATUS

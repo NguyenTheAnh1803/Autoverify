@@ -337,10 +337,10 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
             </div>
           </div>
           <div className="gap-md" style={{ display: 'flex' }}>
-            <span className="text-xs font-semibold" style={{ background: '#0369a1', color: '#ffffff', padding: '3px 8px', borderRadius: '4px' }}>
+            <span className="text-xs font-semibold" style={{ background: '#1c1e22', color: '#ffffff', padding: '3px 8px', borderRadius: '4px' }}>
               GZIP Compression (Optimal)
             </span>
-            <span className="text-xs font-semibold" style={{ background: '#0f766e', color: '#ffffff', padding: '3px 8px', borderRadius: '4px' }}>
+            <span className="text-xs font-semibold" style={{ background: '#497599', color: '#ffffff', padding: '3px 8px', borderRadius: '4px' }}>
               Product ZIP Bundling
             </span>
             <span className="text-xs font-semibold" style={{ background: 'var(--blue-700)', color: '#ffffff', padding: '3px 8px', borderRadius: '4px' }}>
@@ -351,7 +351,7 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '14px', paddingTop: '6px' }}>
           <div className="text-xs" style={{ background: 'var(--slate-50)', border: '1px solid var(--slate-200)', padding: '10px 14px', borderRadius: '6px' }}>
-            <div className="font-semibold" style={{ color: '#0369a1', marginBottom: '4px' }}>Hierarchical Hash Sharding</div>
+            <div className="font-semibold" style={{ color: '#1c1e22', marginBottom: '4px' }}>Hierarchical Hash Sharding</div>
             <div className="text-soft">
               MD5 hash partitioned into 4 levels of 2 hex chars:
               <br />
@@ -362,7 +362,7 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
           </div>
 
           <div className="text-xs" style={{ background: 'var(--slate-50)', border: '1px solid var(--slate-200)', padding: '10px 14px', borderRadius: '6px' }}>
-            <div className="font-semibold" style={{ color: '#0f766e', marginBottom: '4px' }}>Product Defect & Image Bundle</div>
+            <div className="font-semibold" style={{ color: '#497599', marginBottom: '4px' }}>Product Defect & Image Bundle</div>
             <div className="text-soft">
               Packages 10~50 defect feature JSONs + images per product into single ZIP:
               <br />
@@ -373,7 +373,7 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
           </div>
 
           <div className="text-xs" style={{ background: 'var(--slate-50)', border: '1px solid var(--slate-200)', padding: '10px 14px', borderRadius: '6px' }}>
-            <div className="font-semibold" style={{ color: '#7e22ce', marginBottom: '4px' }}>Unified Defect Pack (1 Pack / Product)</div>
+            <div className="font-semibold" style={{ color: '#6a488e', marginBottom: '4px' }}>Unified Defect Pack (1 Pack / Product)</div>
             <div className="text-soft">
               Consolidates all defect NG rows for 1 Product ID into a single compressed JSON pack:
               <br />
@@ -538,8 +538,8 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
               type="button"
               onClick={() => setBundleModalOpen(true)}
               style={{
-                background: '#0f766e',
-                borderColor: '#0f766e',
+                background: '#497599',
+                borderColor: '#497599',
               }}
             >
               <Icon name="package" className="icon inline-icon" />Pack Product Bundles (ZIP)
@@ -549,8 +549,8 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
               type="button"
               onClick={() => setBatchModalOpen(true)}
               style={{
-                background: '#0369a1',
-                borderColor: '#0369a1',
+                background: '#1c1e22',
+                borderColor: '#1c1e22',
               }}
             >
               <Icon name="operations" className="icon inline-icon" />Batch Offload (GZIP)
@@ -667,17 +667,17 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
                   <div className="vstack" key="uri" style={{ gap: '3px', maxWidth: '240px' }}>
                     <div className="hstack gap-xs flex-wrap">
                       {((defect.featureUrl || '').includes('_defects.json.gz#') || (defect.customFeatureUrl || '').includes('_defects.json.gz#')) && (
-                        <span className="text-xs font-bold" style={{ background: '#f5f3ff', color: '#6d28d9', border: '1px solid #ddd6fe', borderRadius: '3px', padding: '1px 4px' }}>
+                        <span className="text-xs font-bold" style={{ background: '#f8f3ff', color: '#6a488e', border: '1px solid #e1d1f7', borderRadius: '3px', padding: '1px 4px' }}>
                           <Icon name="package" className="icon inline-icon" />DEFECT PACK
                         </span>
                       )}
                       {((defect.featureUrl || '').includes('.zip#') || (defect.customFeatureUrl || '').includes('.zip#')) && (
-                        <span className="text-xs font-bold" style={{ background: '#ccfbf1', color: '#0f766e', border: '1px solid #99f6e4', borderRadius: '3px', padding: '1px 4px' }}>
+                        <span className="text-xs font-bold" style={{ background: '#eff7fe', color: '#497599', border: '1px solid #c7dcef', borderRadius: '3px', padding: '1px 4px' }}>
                           <Icon name="package" className="icon inline-icon" />ZIP BUNDLE
                         </span>
                       )}
                       {((defect.featureUrl || '').endsWith('.gz') || (defect.customFeatureUrl || '').endsWith('.gz')) && !((defect.featureUrl || '').includes('_defects.json.gz#')) && (
-                        <span className="text-xs font-bold" style={{ background: '#e0e7ff', color: 'var(--blue-800)', border: '1px solid #c7d2fe', borderRadius: '3px', padding: '1px 4px' }}>
+                        <span className="text-xs font-bold" style={{ background: '#e9eaec', color: 'var(--blue-800)', border: '1px solid #d7d9dd', borderRadius: '3px', padding: '1px 4px' }}>
                           <Icon name="package" className="icon inline-icon" />GZIP
                         </span>
                       )}
@@ -686,7 +686,7 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
                         href={storageApi.defectFileUrl(defect.id, 'feature')}
                         target="_blank"
                         rel="noreferrer"
-                        style={{ color: '#0369a1', textDecoration: 'underline' }}
+                        style={{ color: '#1c1e22', textDecoration: 'underline' }}
                         title="Stream & decompress payload directly from SeaweedFS on-demand"
                       >
                         <Icon name="operations" className="icon inline-icon" />Stream File
@@ -697,7 +697,7 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
                           href={storageApi.productDefectPackUrl(defect.keyId)}
                           target="_blank"
                           rel="noreferrer"
-                          style={{ color: '#7c3aed', textDecoration: 'underline' }}
+                          style={{ color: '#815baa', textDecoration: 'underline' }}
                           title="Stream & decompress full defect pack for this Product ID"
                         >
                           <Icon name="package" className="icon inline-icon" />Pack JSON
@@ -730,8 +730,8 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
                     disabled={isMigrating || batchMigrating}
                     onClick={() => void handleMigrateSingle(defect.id)}
                     style={{
-                      color: '#0369a1',
-                      borderColor: '#bae6fd',
+                      color: '#1c1e22',
+                      borderColor: '#d7d9dd',
                     }}
                   >
                     {isMigrating ? 'Offloading...' : 'Offload'}
@@ -845,7 +845,7 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
               type="button"
               disabled={batchMigrating}
               onClick={() => void handleMigrateBatch(true)}
-              style={{ background: '#0369a1', borderColor: '#0369a1' }}
+              style={{ background: '#1c1e22', borderColor: '#1c1e22' }}
             >
               {batchMigrating ? 'Offloading in progress...' : 'Start Batch Offload'}
             </button>
@@ -864,18 +864,18 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
           <div
             className="text-xs"
             style={{
-              background: '#f0fdfa',
-              border: '1px solid #99f6e4',
+              background: '#f8f9fb',
+              border: '1px solid #c7dcef',
               borderRadius: '8px',
               padding: '12px 14px',
-              color: '#115e59',
+              color: '#375f80',
               lineHeight: 1.5,
             }}
           >
             <strong><Icon name="overkill" className="icon inline-icon" />Inode & Deep Compression Optimization:</strong>
             <br />
             Defects belonging to the same product key are assembled into a single ZIP archive:{' '}
-            <code style={{ background: '#ccfbf1', padding: '2px 4px', borderRadius: '3px' }}>
+            <code style={{ background: '#eff7fe', padding: '2px 4px', borderRadius: '3px' }}>
               /defects/XX/YY/ZZ/WW/{'{keyId}'}/{'{keyId}'}_bundle.zip
             </code>
             .
@@ -915,7 +915,7 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
               type="button"
               disabled={bundlePackaging}
               onClick={() => void handleMigrateBundles()}
-              style={{ background: '#0f766e', borderColor: '#0f766e' }}
+              style={{ background: '#497599', borderColor: '#497599' }}
             >
               {bundlePackaging ? 'Packaging ZIP Archives...' : 'Start Bundle Packaging'}
             </button>
@@ -931,15 +931,15 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
         onClose={() => setPackModalOpen(false)}
       >
         <div className="gap-xl" style={{ display: 'grid', padding: '4px 0' }}>
-          <div className="text-sm" style={{ background: '#faf5ff', border: '1px solid #e9d5ff', borderRadius: '8px', padding: '12px 14px', color: '#581c87', lineHeight: 1.5 }}>
+          <div className="text-sm" style={{ background: '#f8f9fb', border: '1px solid #e1d1f7', borderRadius: '8px', padding: '12px 14px', color: '#6a488e', lineHeight: 1.5 }}>
             <strong style={{ display: 'block', marginBottom: '4px' }}><Icon name="package" className="icon inline-icon" />Unified Defect Pack Strategy</strong>
             Rather than creating separate JSON files for each individual defect, this groups all defects of each Product ID into a single compressed JSON pack:
             <br />
-            <code style={{ background: '#f3e8ff', padding: '2px 4px', borderRadius: '3px' }}>
+            <code style={{ background: '#f8f3ff', padding: '2px 4px', borderRadius: '3px' }}>
               /defects/XX/YY/ZZ/WW/{'{keyId}'}_defects.json.gz
             </code>
             <br />
-            Individual defects reference sub-resource fragments (e.g. <code>#&#123;defectId&#125;</code>) so on-demand queries continue to stream without disruption.
+            Individual defects reference sub-resource fragments (e.g. <code>#&#1c1e22;defectId&#292b2f;</code>) so on-demand queries continue to stream without disruption.
           </div>
 
           <Field label="Max Products to Consolidate">
@@ -976,7 +976,7 @@ export function StorageTab({ onNotice }: { onNotice: (notice: Notice) => void })
               type="button"
               disabled={packConsolidating}
               onClick={() => void handleMigratePacks()}
-              style={{ background: '#7e22ce', borderColor: '#7e22ce', color: '#fff' }}
+              style={{ background: '#6a488e', borderColor: '#6a488e', color: '#fff' }}
             >
               {packConsolidating ? 'Consolidating Defect Packs...' : 'Start Defect Pack Consolidation'}
             </button>

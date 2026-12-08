@@ -165,6 +165,9 @@ function WaferMap() {
         ))}
         <rect className="wafer-scanline" x="0" y="0" width="400" height="34" />
       </g>
+      <line className="wafer-axis" x1="200" y1="0" x2="200" y2="400" />
+      <line className="wafer-axis" x1="0" y1="200" x2="400" y2="200" />
+      <circle className="wafer-reticle" cx="200" cy="200" r="24" />
     </svg>
   )
 }

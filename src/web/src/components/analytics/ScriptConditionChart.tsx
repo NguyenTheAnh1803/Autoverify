@@ -60,17 +60,17 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
             {
               value: finalTrueCount,
               name: `NG Detected (True): ${finalTrueCount}`,
-              itemStyle: { color: '#c0392b' },
+              itemStyle: { color: '#ad4f44' },
             },
             {
               value: finalFalseCount,
               name: `Filtered Out (False): ${finalFalseCount}`,
-              itemStyle: { color: '#3a9d8a' },
+              itemStyle: { color: '#32847b' },
             },
             {
               value: guardFailedCount,
               name: `Guard Failed: ${guardFailedCount}`,
-              itemStyle: { color: '#c8862b' },
+              itemStyle: { color: '#9a692a' },
             },
           ],
         },
@@ -128,7 +128,7 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
           type: 'bar',
           stack: 'total',
           data: trueRatios,
-          itemStyle: { color: '#3a9d8a' },
+          itemStyle: { color: '#32847b' },
           barMaxWidth: 28,
         },
         {
@@ -136,7 +136,7 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
           type: 'bar',
           stack: 'total',
           data: falseRatios,
-          itemStyle: { color: '#c0392b' },
+          itemStyle: { color: '#ad4f44' },
           barMaxWidth: 28,
         },
       ],
@@ -191,7 +191,7 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
           type: 'bar',
           stack: 'total',
           data: passRatios,
-          itemStyle: { color: '#3a9d8a' },
+          itemStyle: { color: '#32847b' },
           barMaxWidth: 28,
         },
         {
@@ -199,7 +199,7 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
           type: 'bar',
           stack: 'total',
           data: failRatios,
-          itemStyle: { color: '#c8862b' },
+          itemStyle: { color: '#9a692a' },
           barMaxWidth: 28,
         },
       ],
@@ -212,7 +212,7 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
     return (
       <div className="script-row-detail mt-3">
         <div className="hstack gap-md" style={{ marginBottom: 8 }}>
-          <span className="font-mono text-xs" style={{ color: '#64748b' }}>
+          <span className="font-mono text-xs" style={{ color: '#65686c' }}>
             Row #{eval_.observation.rowIndex}
           </span>
           <span
@@ -222,7 +222,7 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
             {eval_.finalResult ? 'NG (Script=True)' : 'OK (Script=False)'}
           </span>
           {eval_.guardFailed && (
-            <span className="job-status-pill text-xs" style={{ background: '#fef3c7', color: '#92400e' }}>
+            <span className="job-status-pill text-xs" style={{ background: '#fef4e9', color: '#804e00' }}>
               Guard Failed: {eval_.failedGuardFeature}
             </span>
           )}
@@ -246,12 +246,12 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
                 display: 'flex',
                 justifyContent: 'space-between',
                 padding: '2px 6px',
-                background: '#f8fafc',
+                background: '#f8f9fb',
                 borderRadius: 3,
               }}
             >
-              <span style={{ color: '#64748b' }}>{feat}</span>
-              <span className="font-mono" style={{ color: val != null ? '#1e293b' : '#c0392b' }}>
+              <span style={{ color: '#65686c' }}>{feat}</span>
+              <span className="font-mono" style={{ color: val != null ? '#292b2f' : '#ad4f44' }}>
                 {val != null ? val.toFixed(2) : 'N/A'}
               </span>
             </div>
@@ -268,9 +268,9 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
                 padding: '4px 10px',
                 borderRadius: 4,
                 fontWeight: 500,
-                background: val ? 'rgba(21,128,61,0.10)' : 'rgba(192,57,43,0.10)',
-                border: `1px solid ${val ? '#15803d' : '#c0392b'}`,
-                color: val ? '#15803d' : '#c0392b',
+                background: val ? 'rgba(1,133,87,0.10)' : 'rgba(173,79,68,0.10)',
+                border: `1px solid ${val ? '#018557' : '#ad4f44'}`,
+                color: val ? '#018557' : '#ad4f44',
               }}
             >
               {name}: {val ? 'TRUE' : 'FALSE'}
@@ -291,19 +291,19 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
         </div>
         <div className="summary-stat">
           <span className="stat-label">NG (True)</span>
-          <span className="stat-value font-mono" style={{ color: '#c0392b' }}>
+          <span className="stat-value font-mono" style={{ color: '#ad4f44' }}>
             {finalTrueCount} ({(finalTrueRatio * 100).toFixed(1)}%)
           </span>
         </div>
         <div className="summary-stat">
           <span className="stat-label">OK (False)</span>
-          <span className="stat-value font-mono" style={{ color: '#15803d' }}>
+          <span className="stat-value font-mono" style={{ color: '#018557' }}>
             {finalFalseCount}
           </span>
         </div>
         <div className="summary-stat">
           <span className="stat-label">Guard Failed</span>
-          <span className="stat-value font-mono" style={{ color: '#b45309' }}>
+          <span className="stat-value font-mono" style={{ color: '#9d6002' }}>
             {guardFailedCount}
           </span>
         </div>
@@ -390,17 +390,17 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
           </div>
           <div className="gap-lg" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
             <div>
-              <h5 className="text-xs" style={{ color: '#64748b', marginBottom: 4 }}>Guard Clauses ({script.guards.length})</h5>
+              <h5 className="text-xs" style={{ color: '#65686c', marginBottom: 4 }}>Guard Clauses ({script.guards.length})</h5>
               {script.guards.map((g, i) => (
                 <div
                   className="text-xs font-mono"
                   key={i}
                   style={{
                     padding: '4px 8px',
-                    background: '#f8fafc',
+                    background: '#f8f9fb',
                     borderRadius: 3,
                     marginBottom: 2,
-                    color: '#1e293b',
+                    color: '#292b2f',
                   }}
                 >
                   L{g.lineNumber}: {g.rawExpression}
@@ -408,7 +408,7 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
               ))}
             </div>
             <div>
-              <h5 className="text-xs" style={{ color: '#64748b', marginBottom: 4 }}>
+              <h5 className="text-xs" style={{ color: '#65686c', marginBottom: 4 }}>
                 Named Conditions ({script.conditions.length})
               </h5>
               {script.conditions.map((c, i) => (
@@ -417,13 +417,13 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
                   key={i}
                   style={{
                     padding: '4px 8px',
-                    background: '#f8fafc',
+                    background: '#f8f9fb',
                     borderRadius: 3,
                     marginBottom: 2,
-                    color: '#1e293b',
+                    color: '#292b2f',
                   }}
                 >
-                  L{c.lineNumber}: <b style={{ color: '#1d4ed8' }}>{c.name}</b> = {c.expression}
+                  L{c.lineNumber}: <b style={{ color: '#1c1e22' }}>{c.name}</b> = {c.expression}
                 </div>
               ))}
               {script.finalReturn && (
@@ -431,11 +431,11 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
                   className="text-xs font-mono"
                   style={{
                     padding: '4px 8px',
-                    background: 'rgba(47,111,159,0.08)',
+                    background: 'rgba(71,121,163,0.08)',
                     borderRadius: 3,
                     marginTop: 6,
-                    color: '#1d4ed8',
-                    border: '1px solid rgba(47,111,159,0.25)',
+                    color: '#1c1e22',
+                    border: '1px solid rgba(71,121,163,0.25)',
                   }}
                 >
                   L{script.finalReturn.lineNumber}: return {script.finalReturn.rawExpression}
@@ -446,7 +446,7 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
 
           {/* Required features */}
           <div className="mt-3">
-            <h5 className="text-xs" style={{ color: '#64748b', marginBottom: 4 }}>
+            <h5 className="text-xs" style={{ color: '#65686c', marginBottom: 4 }}>
               Required Features ({script.allRequiredFeatures.length})
             </h5>
             <div className="gap-xs" style={{ display: 'flex', flexWrap: 'wrap' }}>
@@ -456,9 +456,9 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
                   key={f}
                   style={{
                     padding: '2px 8px',
-                    background: '#f1f5f9',
+                    background: '#f3f4f6',
                     borderRadius: 3,
-                    color: '#1e293b',
+                    color: '#292b2f',
                   }}
                 >
                   {f}
@@ -501,7 +501,7 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
                 <tbody>
                   {conditionStats.map((c) => (
                     <tr key={c.conditionName}>
-                      <td className="font-mono font-bold" style={{ color: '#1d4ed8' }}>
+                      <td className="font-mono font-bold" style={{ color: '#1c1e22' }}>
                         {c.conditionName}
                       </td>
                       <td
@@ -511,16 +511,16 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
                       >
                         {c.expression}
                       </td>
-                      <td className="font-mono" style={{ color: '#15803d' }}>
+                      <td className="font-mono" style={{ color: '#018557' }}>
                         {c.trueCount}
                       </td>
-                      <td className="font-mono" style={{ color: '#c0392b' }}>
+                      <td className="font-mono" style={{ color: '#ad4f44' }}>
                         {c.falseCount}
                       </td>
                       <td className="font-mono">
                         {(c.trueRatio * 100).toFixed(1)}%
                       </td>
-                      <td className="font-mono" style={{ color: c.missingFeatureCount > 0 ? '#b45309' : '#64748b' }}>
+                      <td className="font-mono" style={{ color: c.missingFeatureCount > 0 ? '#9d6002' : '#65686c' }}>
                         {c.missingFeatureCount}
                       </td>
                     </tr>
@@ -533,7 +533,7 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
           {/* Guard detail table */}
           {guardStats.length > 0 && (
             <div className="mt-4">
-              <h4 className="text-base" style={{ color: '#1e293b', marginBottom: 8 }}>Guard Clauses</h4>
+              <h4 className="text-base" style={{ color: '#292b2f', marginBottom: 8 }}>Guard Clauses</h4>
               <div className="table-responsive">
                 <table className="analytics-data-table" role="table">
                   <thead>
@@ -548,16 +548,16 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
                   <tbody>
                     {guardStats.map((g, i) => (
                       <tr key={i}>
-                        <td className="font-mono font-bold" style={{ color: '#b45309' }}>
+                        <td className="font-mono font-bold" style={{ color: '#9d6002' }}>
                           {g.feature}
                         </td>
                         <td className="font-mono text-xs" title={g.expression}>
                           {g.expression}
                         </td>
-                        <td className="font-mono" style={{ color: '#15803d' }}>
+                        <td className="font-mono" style={{ color: '#018557' }}>
                           {g.passCount}
                         </td>
-                        <td className="font-mono" style={{ color: '#c0392b' }}>
+                        <td className="font-mono" style={{ color: '#ad4f44' }}>
                           {g.failCount}
                         </td>
                         <td className="font-mono">
@@ -610,11 +610,11 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
                     </td>
                     <td>
                       {ev.guardFailed ? (
-                        <span className="text-xs" style={{ color: '#b45309' }}>
+                        <span className="text-xs" style={{ color: '#9d6002' }}>
                           FAIL ({ev.failedGuardFeature})
                         </span>
                       ) : (
-                        <span className="text-xs" style={{ color: '#15803d' }}>PASS</span>
+                        <span className="text-xs" style={{ color: '#018557' }}>PASS</span>
                       )}
                     </td>
                     {conditionStats.map((c) => {
@@ -624,7 +624,7 @@ export const ScriptConditionChart: React.FC<ScriptConditionChartProps> = ({
                           <span
                             className="font-semibold text-xs"
                             style={{
-                              color: val ? '#15803d' : '#c0392b',
+                              color: val ? '#018557' : '#ad4f44',
                             }}
                           >
                             {val ? 'T' : 'F'}

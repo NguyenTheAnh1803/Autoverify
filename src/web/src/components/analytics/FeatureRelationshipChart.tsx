@@ -77,7 +77,7 @@ export const FeatureRelationshipChart: React.FC<FeatureRelationshipChartProps> =
               <div><strong>Pair:</strong> ${fA} \u2194 ${fB}</div>
               <div><strong>${metric.toUpperCase()} Correlation:</strong> ${corrText}</div>
               <div><strong>Overlap Observations:</strong> ${overlap.toLocaleString()}</div>
-              <div style="font-size:12px;color:#64748b;margin-top:4px;">(Click cell to select pair for scatter plot)</div>
+              <div style="font-size:12px;color:#65686c;margin-top:4px;">(Click cell to select pair for scatter plot)</div>
             </div>
           `
         },
@@ -105,7 +105,7 @@ export const FeatureRelationshipChart: React.FC<FeatureRelationshipChartProps> =
         left: 'center',
         bottom: '10px',
         inRange: {
-          color: ['#5b8fb9', '#ffffff', '#d9695c'],
+          color: ['#7e8085', '#ffffff', '#ad4f44'],
         },
       },
       series: [
@@ -115,13 +115,13 @@ export const FeatureRelationshipChart: React.FC<FeatureRelationshipChartProps> =
           data,
           label: {
             show: features.length <= 10,
-            color: '#1e293b',
+            color: '#292b2f',
             fontSize: 11,
             formatter: (p: { data: [number, number, number | null, number] }) =>
               p.data[2] !== null ? p.data[2].toFixed(2) : '',
           },
           itemStyle: { borderColor: '#ffffff', borderWidth: 1 },
-          emphasis: { itemStyle: { borderColor: '#1e293b', borderWidth: 1.5 } },
+          emphasis: { itemStyle: { borderColor: '#292b2f', borderWidth: 1.5 } },
         },
       ],
     }
@@ -197,7 +197,7 @@ export const FeatureRelationshipChart: React.FC<FeatureRelationshipChartProps> =
               ${obs.defectFamily ? `<div><strong>Family:</strong> ${obs.defectFamily}</div>` : ''}
               <div style="margin-top:4px;"><strong>${selectedPair.featureA}:</strong> ${value[0].toFixed(4)}</div>
               <div><strong>${selectedPair.featureB}:</strong> ${value[1].toFixed(4)}</div>
-              <div style="font-size:12px;color:#2f6f9f;margin-top:4px;">(Click point to drill down in preview grid)</div>
+              <div style="font-size:12px;color:#4779a3;margin-top:4px;">(Click point to drill down in preview grid)</div>
             </div>
           `
         },
@@ -222,7 +222,7 @@ export const FeatureRelationshipChart: React.FC<FeatureRelationshipChartProps> =
           symbolSize: 6,
           data: seriesData,
           itemStyle: {
-            color: '#2f6f9f',
+            color: '#4779a3',
             opacity: 0.7,
           },
         },

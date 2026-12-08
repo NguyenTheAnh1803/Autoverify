@@ -366,8 +366,7 @@ export function PipelineHub({
       <div className="pipeline-hub-header">
         <div className="pipeline-hub-title">
           <div className="pipeline-hub-eyebrow">
-            <span className="eyebrow-accent">Automated MariaDB Ingestion</span>
-            <span className="tag-badge" style={{ background: '#e0f2fe', color: '#0369a1' }}>MariaDB Engine</span>
+            <span className="tag-badge" style={{ background: '#eeeff1', color: '#1c1e22' }}>MariaDB Engine</span>
           </div>
           <h2>
             Overkill Query Pipelines ({pipelines.length})

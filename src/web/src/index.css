@@ -1,5 +1,5 @@
 :root {
-  color: #0f172a;
+  color: #1c1e22;
   /* System font stack only: the deployed UI must not download web fonts. */
   font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
   font-synthesis: none;

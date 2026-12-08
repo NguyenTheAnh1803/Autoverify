@@ -90,7 +90,7 @@ export const GmmChart: React.FC<GmmChartProps> = ({
         weight: componentSummaries[idx]?.weight ?? 0,
       })),
       itemStyle: {
-        color: '#1e293b',
+        color: '#292b2f',
         borderColor: '#ffffff',
         borderWidth: 2,
       },
@@ -141,7 +141,7 @@ export const GmmChart: React.FC<GmmChartProps> = ({
               ${d.obs.keyId ? `<div><strong>Key:</strong> ${d.obs.keyId}</div>` : ''}
               ${d.obs.lineCode || d.obs.machineCode ? `<div><strong>Scope:</strong> ${d.obs.lineCode || '?'}/${d.obs.machineCode || '?'}</div>` : ''}
               ${d.obs.defectFamily ? `<div><strong>Family:</strong> ${d.obs.defectFamily}</div>` : ''}
-              <div style="font-size:12px;color:#2f6f9f;margin-top:4px;">(Click point to drill down in preview grid)</div>
+              <div style="font-size:12px;color:#4779a3;margin-top:4px;">(Click point to drill down in preview grid)</div>
             </div>
           `
         },

@@ -12,21 +12,24 @@ export const CHART_THEME_NAME = 'autoverify'
 /** Same stack as index.css. Chart labels are never smaller than 11px (canvas has no zoom-friendly rem). */
 const CHART_FONT = '"Segoe UI", system-ui, -apple-system, Arial, sans-serif'
 
-/** Palette. `bad` is reserved for out-of-control / failed points; `spec` for USL/LSL. */
+/**
+ * Palette. Series share one lightness (OKLCH L 0.56, each ≥4.4:1 on white) so no series shouts louder than another
+ * on the monochrome UI; the measurement line is ink. `bad` is reserved for out-of-control / failed points; `spec` for USL/LSL.
+ */
 export const CHART = {
-  series: ['#2f6f9f', '#3a9d8a', '#c8862b', '#6b7a90', '#8a5a9c', '#b4546a', '#5b8c3a', '#9a6b3c'],
-  primary: STATUS.info.fill,
+  series: ['#4779a3', '#32847b', '#9a692a', '#8b6494', '#a75c51', '#657e4b', '#71757a', '#9c5f77'],
+  primary: '#1c1e22',
   good: STATUS.ok.fill,
   warn: STATUS.overkill.fill,
   bad: STATUS.ng.fill,
-  muted: '#6b7a90',
-  text: '#1e293b',
-  textMuted: '#5b6b82',
-  axis: '#9aa7b8',
-  grid: '#e6ebf2',
-  bandA: 'rgba(192,57,43,.06)',
-  bandB: 'rgba(200,134,43,.07)',
-  bandC: 'rgba(58,157,138,.06)',
+  muted: '#7e8085',
+  text: '#1c1e22',
+  textMuted: '#4d5054',
+  axis: '#9c9ea2',
+  grid: '#e9eaec',
+  bandA: 'rgba(173,79,68,.06)',
+  bandB: 'rgba(157,96,2,.07)',
+  bandC: 'rgba(1,133,87,.06)',
 } as const
 
 const axisBase = {
@@ -62,33 +65,33 @@ export const chartTheme = {
   scatter: { symbolSize: 6, itemStyle: { opacity: 0.8 } },
   bar: { barMaxWidth: 28, itemStyle: { borderRadius: 0 } },
   legend: {
-    textStyle: { color: '#475569', fontSize: 11 },
+    textStyle: { color: '#4d5054', fontSize: 11 },
     itemWidth: 14,
     itemHeight: 8,
     icon: 'roundRect',
   },
   tooltip: {
     backgroundColor: '#ffffff',
-    borderColor: '#cbd5e1',
+    borderColor: '#d7d9dd',
     borderWidth: 1,
     padding: [6, 8],
     textStyle: { color: CHART.text, fontSize: 12 },
-    extraCssText: 'border-radius:4px;box-shadow:0 2px 6px rgba(15,23,42,.12);',
+    extraCssText: 'border-radius:4px;box-shadow:0 2px 6px rgba(13,15,19,.12);',
     axisPointer: {
       lineStyle: { color: CHART.axis, type: 'dashed', width: 1 },
       crossStyle: { color: CHART.axis },
-      label: { backgroundColor: '#475569', color: '#ffffff' },
+      label: { backgroundColor: '#1c1e22', color: '#ffffff' },
     },
   },
   dataZoom: {
     borderColor: CHART.grid,
-    backgroundColor: 'rgba(241,245,249,.6)',
-    fillerColor: 'rgba(47,111,159,.14)',
+    backgroundColor: 'rgba(243,244,246,.6)',
+    fillerColor: 'rgba(28,30,34,.10)',
     handleColor: CHART.primary,
     textStyle: { color: CHART.textMuted, fontSize: 11 },
     dataBackground: {
       lineStyle: { color: CHART.axis, width: 1 },
-      areaStyle: { color: 'rgba(154,167,184,.18)' },
+      areaStyle: { color: 'rgba(156,158,162,.18)' },
     },
   },
   visualMap: { textStyle: { color: CHART.textMuted, fontSize: 11 } },
